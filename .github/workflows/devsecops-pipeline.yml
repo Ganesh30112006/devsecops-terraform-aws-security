@@ -37,15 +37,16 @@ jobs:
   policy-tests:
     name: Policy and gate self-tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
 
-      - uses: hashicorp/setup-terraform@v4
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: ${{ env.TF_VERSION }}
           terraform_wrapper: false
@@ -68,7 +69,7 @@ jobs:
 
       - name: Upload insecure-fixture report
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: security-report-insecure-${{ github.run_id }}
           path: |
@@ -83,6 +84,7 @@ jobs:
   security-validation:
     name: Security validation (${{ github.event_name }})
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       id-token: write        # OIDC login to AWS (no long-lived keys)
@@ -92,14 +94,14 @@ jobs:
       decision: ${{ steps.report.outputs.decision }}
       plan_mode: ${{ steps.mode.outputs.mode }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
 
-      - uses: hashicorp/setup-terraform@v4
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: ${{ env.TF_VERSION }}
           terraform_wrapper: false
@@ -123,7 +125,7 @@ jobs:
 
       - name: Configure AWS credentials (OIDC)
         if: steps.mode.outputs.mode == 'aws'
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION || 'ap-south-1' }}
@@ -143,7 +145,13 @@ jobs:
             echo "TF_CLI_ARGS_init=-backend-config=backend.hcl" >> "$GITHUB_ENV"
           else
             printf 'terraform {\n  backend "local" {}\n}\n' > "$TARGET_DIR/zz_offline_backend_override.tf"
-            echo "TF_VAR_offline_plan=true" >> "$GITHUB_ENV"
+            {
+              echo "TF_VAR_offline_plan=true"
+              # Fake keys: the provider requires some; offline plans never call AWS.
+              echo "AWS_ACCESS_KEY_ID=offline-plan-no-credentials"
+              echo "AWS_SECRET_ACCESS_KEY=offline-plan-no-credentials"
+              echo "AWS_EC2_METADATA_DISABLED=true"
+            } >> "$GITHUB_ENV"
             echo "::notice::Offline plan: AWS is not configured for this run, so security checks run but nothing can be deployed."
           fi
 
@@ -216,7 +224,7 @@ jobs:
       - name: Upload Checkov SARIF to code scanning
         if: always() && hashFiles('reports/raw/secure/results_sarif.sarif') != ''
         continue-on-error: true   # code scanning may be unavailable on private repos
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: reports/raw/secure/results_sarif.sarif
           category: checkov
@@ -224,7 +232,7 @@ jobs:
       - name: Comment security summary on the pull request
         if: always() && github.event_name == 'pull_request' && steps.report.outcome == 'success'
         continue-on-error: true   # fork PRs get a read-only token
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const fs = require('fs');
@@ -249,7 +257,7 @@ jobs:
 
       - name: Upload security report
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: security-report-secure-${{ github.run_id }}
           path: |
@@ -263,7 +271,7 @@ jobs:
       # Only an approved plan built against real AWS state is kept for deployment.
       - name: Upload approved plan
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.report.outputs.decision == 'APPROVED' && steps.mode.outputs.mode == 'aws'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tfplan-${{ github.run_id }}
           path: ${{ env.TARGET_DIR }}/tfplan.binary
@@ -285,6 +293,7 @@ jobs:
       needs.security-validation.outputs.decision == 'APPROVED' &&
       needs.security-validation.outputs.plan_mode == 'aws'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     environment:
       name: production
     concurrency:
@@ -294,19 +303,19 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      - uses: hashicorp/setup-terraform@v4
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: ${{ env.TF_VERSION }}
           terraform_wrapper: false
 
       - name: Configure AWS credentials (OIDC)
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           # Separate role that only the protected "production" environment may assume.
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN || vars.AWS_ROLE_ARN }}
@@ -314,13 +323,13 @@ jobs:
           role-session-name: devsecops-deploy-${{ github.run_id }}
 
       - name: Download the approved plan
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: tfplan-${{ github.run_id }}
           path: ${{ env.TARGET_DIR }}
 
       - name: Download the security report that approved it
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: security-report-secure-${{ github.run_id }}
           path: reports/
@@ -369,7 +378,7 @@ jobs:
 
       - name: Upload deployment record
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: deployment-record-${{ github.run_id }}
           path: reports/history/deployment-*.json

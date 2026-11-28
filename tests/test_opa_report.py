@@ -8,7 +8,7 @@ CONFIG = read_json(paths.POLICY_CONFIG)
 
 def test_secure_plan_passes_every_policy_with_explanations():
     result = opa_report.parse(load("conftest_secure.json"), load("plan_secure.json"), CONFIG)
-    assert result["summary"]["policies_passed"] == 7
+    assert result["summary"]["policies_passed"] == 8
     assert result["summary"]["failed"] == 0
     for p in result["policies"]:
         assert p["status"] == "PASS" and p["resources_evaluated"] > 0
@@ -16,10 +16,10 @@ def test_secure_plan_passes_every_policy_with_explanations():
     assert all(r["message"].startswith(f"[{r['policy_id']}]") for r in passes)
 
 
-def test_insecure_plan_fails_every_policy():
+def test_insecure_plan_fails_every_mandatory_policy():
     result = opa_report.parse(load("conftest_insecure.json"), load("plan_insecure.json"), CONFIG)
     statuses = {p["policy_id"]: p["status"] for p in result["policies"]}
-    assert statuses == {f"POL-00{i}": "FAIL" for i in range(1, 8)}
+    assert statuses == {**{f"POL-00{i}": "FAIL" for i in range(1, 8)}, "POL-008": "PASS"}
     failures = [r for r in result["results"] if r["status"] == "FAIL"]
     assert all(r["remediation"] and r["severity"] for r in failures)
 

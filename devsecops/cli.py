@@ -92,7 +92,8 @@ def cmd_expect_rejected(args) -> int:
     if not rep.get("checkov") or rep["checkov"]["summary"]["failed"] == 0:
         problems.append("Checkov reported no failed checks")
     policies = {p["policy_id"]: p["status"] for p in (rep.get("opa") or {}).get("policies", [])}
-    expected = read_json(paths.POLICY_CONFIG)["policy_config"]["policies"]
+    expected = [pid for pid, p in read_json(paths.POLICY_CONFIG)["policy_config"]["policies"].items()
+                if p.get("mandatory")]
     for pid in expected:
         if policies.get(pid) != "FAIL":
             problems.append(f"policy {pid} did not reject the insecure configuration (status: {policies.get(pid)})")
@@ -101,7 +102,7 @@ def cmd_expect_rejected(args) -> int:
         for p in problems:
             print(f"  - {p}")
         return 1
-    print(f"Insecure-fixture regression test passed: gate REJECTED, all {len(expected)} policies failed, "
+    print(f"Insecure-fixture regression test passed: gate REJECTED, all {len(expected)} mandatory policies failed, "
           f"Checkov failed {rep['checkov']['summary']['failed']} checks.")
     return 0
 

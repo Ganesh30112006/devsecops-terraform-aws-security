@@ -16,6 +16,18 @@ OFFLINE_OVERRIDE_BODY = (
 )
 
 
+# Offline scans must never reach AWS with real credentials: the provider is
+# given obviously fake keys (it insists on finding some) and IMDS is disabled.
+OFFLINE_ENV: dict[str, str | None] = {
+    "TF_VAR_offline_plan": "true",
+    "AWS_ACCESS_KEY_ID": "offline-plan-no-credentials",
+    "AWS_SECRET_ACCESS_KEY": "offline-plan-no-credentials",
+    "AWS_SESSION_TOKEN": None,  # None = removed from the environment
+    "AWS_PROFILE": None,
+    "AWS_EC2_METADATA_DISABLED": "true",
+}
+
+
 def _step(name: str, proc) -> str:
     status = "success" if proc.returncode == 0 else "failure"
     print(f"  -> terraform {name}: {status}")
@@ -29,7 +41,7 @@ def run_terraform(target: Path, raw: Path, offline: bool, backend_config: str | 
     tf = find_tool("terraform")
     env = {"TF_IN_AUTOMATION": "1", "TF_INPUT": "0"}
     if offline:
-        env["TF_VAR_offline_plan"] = "true"
+        env.update(OFFLINE_ENV)
     steps: dict[str, str] = {}
 
     steps["fmt"] = _step("fmt", run([tf, "fmt", "-check", "-recursive", "-diff"], cwd=target, env=env))
