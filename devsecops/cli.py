@@ -1,7 +1,10 @@
 """Command line interface: python -m devsecops <command> ...
 
 Commands
-  scan               run fmt/init/validate/plan, Checkov and Conftest locally and apply the gate
+  doctor             check that Terraform, Conftest, Checkov (and optionally git/gh/AWS) are ready
+  demo               run all demonstration scenarios offline and print a comparison
+  scan               run fmt/init/validate/plan, Checkov, secrets scan and Conftest locally; apply the gate
+  verify-plan        refuse a plan file whose SHA-256 differs from the approved one
   report             build the unified report from artifacts produced by CI steps
   gate               print the gate decision of a report; exit 1 when REJECTED
   expect-rejected    assert that a report was rejected by every mandatory policy (insecure fixture test)
@@ -67,8 +70,10 @@ def cmd_report(args) -> int:
     steps = dict(s.split("=", 1) for s in args.step)
     def load(p):
         return read_json(p) if p and Path(p).exists() and Path(p).stat().st_size > 0 else None
+    from devsecops.scanner import sha256_file
     rep = report_mod.build(args.env, args.target_dir, steps, load(args.plan_json), load(args.checkov_json),
-                           load(args.conftest_json))
+                           load(args.conftest_json), load(args.secrets_json),
+                           plan_sha256=sha256_file(Path(args.plan_file)) if args.plan_file else None)
     saved = report_mod.save(rep)
     _print_gate(rep)
     _github_summary(saved["markdown"])
@@ -82,6 +87,38 @@ def cmd_gate(args) -> int:
     rep = read_json(args.report)
     _print_gate(rep)
     return 0 if rep["gate"]["decision"] == "APPROVED" else 1
+
+
+def cmd_verify_plan(args) -> int:
+    """Refuse to deploy unless this exact plan file was APPROVED by the gate."""
+    from devsecops.scanner import sha256_file
+    rep = read_json(args.report)
+    expected = rep.get("terraform", {}).get("plan_sha256")
+    actual = sha256_file(Path(args.plan))
+    problems = []
+    if rep.get("gate", {}).get("decision") != "APPROVED":
+        problems.append(f"the security report decision is {rep.get('gate', {}).get('decision')}, not APPROVED")
+    if not expected:
+        problems.append("the security report has no plan fingerprint")
+    elif actual != expected:
+        problems.append(f"plan SHA-256 {actual} does not match the approved plan {expected}")
+    if problems:
+        print("Plan verification FAILED - refusing to deploy:")
+        for p in problems:
+            print(f"  - {p}")
+        return 1
+    print(f"Plan verified: SHA-256 {actual} matches the plan approved in scan {rep['run_id']}.")
+    return 0
+
+
+def cmd_doctor(args) -> int:
+    from devsecops import doctor
+    return doctor.run()
+
+
+def cmd_demo(args) -> int:
+    from devsecops import doctor
+    return doctor.demo()
 
 
 def cmd_expect_rejected(args) -> int:
@@ -125,9 +162,18 @@ def cmd_drift(args) -> int:
 def cmd_record(args) -> int:
     rec = deployments.record(args.env, args.status, Path(args.report) if args.report else None,
                              Path(args.state_json) if args.state_json else None,
-                             Path(args.outputs_json) if args.outputs_json else None, args.note)
+                             Path(args.outputs_json) if args.outputs_json else None, args.note,
+                             Path(args.plan_json) if args.plan_json else None)
     saved = deployments.save(rec)
     print(f"Deployment {rec['status']} recorded: {saved['history']}")
+    ver = rec.get("post_deploy_verification")
+    if ver:
+        print(f"Post-deploy verification of the live infrastructure: {ver['status']} "
+              f"({ver['resources_checked']} resources checked)")
+        for v in ver["violations"]:
+            print(f"  - {v['message']}")
+        if args.fail_on_verification and ver["status"] == "FAIL":
+            return 1
     return 0
 
 
@@ -155,12 +201,25 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--plan-json")
     sp.add_argument("--checkov-json")
     sp.add_argument("--conftest-json")
+    sp.add_argument("--secrets-json", help="Checkov secrets-framework JSON")
+    sp.add_argument("--plan-file", help="binary plan file, fingerprinted with SHA-256")
     sp.add_argument("--step", action="append", default=[], help="terraform step outcome, e.g. fmt=success")
     sp.set_defaults(func=cmd_report)
 
     sp = sub.add_parser("gate", help="evaluate a saved report")
     sp.add_argument("--report", required=True)
     sp.set_defaults(func=cmd_gate)
+
+    sp = sub.add_parser("verify-plan", help="check a plan file is the one the gate approved (SHA-256)")
+    sp.add_argument("--report", required=True)
+    sp.add_argument("--plan", required=True)
+    sp.set_defaults(func=cmd_verify_plan)
+
+    sp = sub.add_parser("doctor", help="check that every required tool is installed")
+    sp.set_defaults(func=cmd_doctor)
+
+    sp = sub.add_parser("demo", help="run every demonstration scenario offline and compare the results")
+    sp.set_defaults(func=cmd_demo)
 
     sp = sub.add_parser("expect-rejected", help="assert an insecure fixture is rejected")
     sp.add_argument("--report", required=True)
@@ -178,7 +237,10 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--report", help="security report that approved/blocked this deployment")
     sp.add_argument("--state-json", help="output of terraform show -json after apply")
     sp.add_argument("--outputs-json", help="output of terraform output -json")
+    sp.add_argument("--plan-json", help="terraform show -json of the applied plan (configuration for verification)")
     sp.add_argument("--note")
+    sp.add_argument("--fail-on-verification", action="store_true",
+                    help="exit 1 if the deployed resources violate a policy")
     sp.set_defaults(func=cmd_record)
     return p
 

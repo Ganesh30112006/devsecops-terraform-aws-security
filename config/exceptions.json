@@ -1,0 +1,5 @@
+{
+  "_comment": "Time-limited, reviewed exceptions (waivers). Each entry needs: id, policy_id (POL-xxx) or check_id (CKV_xxx), resource (exact address or glob, e.g. aws_s3_bucket.*), justification, approved_by, expires (YYYY-MM-DD, at most 90 days ahead). Expired or invalid entries are ignored and reported. Changes to this file are reviewed through CODEOWNERS. See docs/EXCEPTIONS.md.",
+  "max_days": 90,
+  "exceptions": []
+}

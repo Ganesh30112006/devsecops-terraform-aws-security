@@ -16,6 +16,8 @@ CONFIG_DIR = ROOT / "config"
 CHECKOV_CONFIG = CONFIG_DIR / "checkov.yaml"
 SEVERITY_MAP = CONFIG_DIR / "checkov_severity.json"
 GATE_CONFIG = CONFIG_DIR / "gate.json"
+EXCEPTIONS = CONFIG_DIR / "exceptions.json"
+COMPLIANCE_MAP = CONFIG_DIR / "compliance_map.json"
 
 
 def reports_dir() -> Path:

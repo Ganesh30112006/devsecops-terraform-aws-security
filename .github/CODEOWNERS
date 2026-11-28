@@ -1,0 +1,6 @@
+# Security-sensitive paths need review by the security owner. Enforced when
+# branch protection requires code-owner review (see docs/SETUP.md).
+/policies/            @Ganesh30112006
+/config/              @Ganesh30112006
+/.github/             @Ganesh30112006
+/terraform/bootstrap/ @Ganesh30112006
