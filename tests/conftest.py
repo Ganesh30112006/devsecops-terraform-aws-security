@@ -12,6 +12,13 @@ def load(name: str):
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
+@pytest.fixture(autouse=True)
+def _no_github_side_effects(monkeypatch):
+    """Tests must not write to the CI run summary or step outputs."""
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+
+
 @pytest.fixture
 def reports_dir(tmp_path, monkeypatch):
     """Isolated reports directory so tests never touch the real reports/."""
