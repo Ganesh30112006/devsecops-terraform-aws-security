@@ -1,0 +1,9 @@
+# Checkov configuration used by the pipeline and the local runner.
+# Suppressions are NOT configured here: every accepted risk is an inline
+# `#checkov:skip=<ID>:<justification>` next to the resource, so it is code
+# reviewed and appears as "skipped" (with its reason) in the reports.
+framework:
+  - terraform
+download-external-modules: false
+skip-path:
+  - .terraform

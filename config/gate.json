@@ -1,0 +1,16 @@
+{
+  "_comment": "Security gate rules. A deployment is APPROVED only when every rule below holds. Severities: CRITICAL, HIGH, MEDIUM, LOW, UNRATED.",
+  "terraform": {
+    "require_fmt": true,
+    "require_validate": true,
+    "require_plan": true
+  },
+  "checkov": {
+    "blocking_severities": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNRATED"],
+    "max_parsing_errors": 0
+  },
+  "opa": {
+    "block_on_enforcement": ["block"],
+    "max_exceptions": 0
+  }
+}

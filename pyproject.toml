@@ -1,0 +1,10 @@
+[project]
+name = "devsecops-iac-security"
+version = "1.0.0"
+description = "Automated security validation, policy enforcement and drift detection for Terraform on AWS"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+addopts = "-q"
