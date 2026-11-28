@@ -211,9 +211,9 @@ jobs:
         run: |
           conftest test "$RAW_DIR/plan.json" -p policies/opa --data policies/opa/data \
             --all-namespaces -o json --no-color > "$RAW_DIR/conftest.json" || true
-          # Human-readable copy in the job log (annotations on failures).
+          # Human-readable copy in the job log (plain text: no per-namespace annotations).
           conftest test "$RAW_DIR/plan.json" -p policies/opa --data policies/opa/data \
-            --all-namespaces -o github --no-color || true
+            --all-namespaces --no-color || true
 
       - name: Security report and gate decision
         id: report

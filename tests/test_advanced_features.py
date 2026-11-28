@@ -135,11 +135,16 @@ def test_post_deploy_verification_flags_live_violation(reports_dir, tmp_path):
     state = tmp_path / "state.json"
     state.write_text(json.dumps(refresh["prior_state"]), encoding="utf-8")
     plan = tmp_path / "plan.json"
-    plan.write_text(json.dumps({"configuration": refresh["configuration"]}), encoding="utf-8")
+    plan.write_text(json.dumps({"configuration": refresh["configuration"], "variables": refresh["variables"]}),
+                    encoding="utf-8")
     rec = deployments.record("secure", "SUCCEEDED", state_json=state, plan_json=plan)
     ver = rec["post_deploy_verification"]
     assert ver["status"] == "FAIL"
     assert ver["policies"]["POL-003"] == "FAIL" and ver["policies"]["POL-002"] == "PASS"
+    # Regression (found in the live deployment): the provider region comes from
+    # var.aws_region, so it must resolve from the applied plan's variables.
+    assert ver["policies"]["POL-004"] == "PASS"
+    assert {v["policy_id"] for v in ver["violations"]} == {"POL-001", "POL-003"}
 
 
 def test_state_policy_input_shape():
