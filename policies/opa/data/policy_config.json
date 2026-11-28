@@ -1,17 +1,57 @@
 {
   "policy_config": {
     "settings": {
-      "approved_regions": ["ap-south-1", "us-east-1"],
-      "approved_instance_types": ["t3.micro", "t3.small", "t3.medium", "t3a.micro", "t3a.small", "t4g.micro", "t4g.small"],
-      "mandatory_tags": ["Project", "Environment", "Owner", "CostCenter", "ManagedBy"],
-      "restricted_admin_ports": [22, 3389],
-      "public_cidrs": ["0.0.0.0/0", "::/0"],
-      "allowed_sse_algorithms": ["aws:kms", "aws:kms:dsse", "AES256"],
-      "public_s3_acls": ["public-read", "public-read-write", "authenticated-read"],
+      "approved_regions": [
+        "ap-south-1",
+        "us-east-1"
+      ],
+      "approved_instance_types": [
+        "t3.micro",
+        "t3.small",
+        "t3.medium",
+        "t3a.micro",
+        "t3a.small",
+        "t4g.micro",
+        "t4g.small"
+      ],
+      "mandatory_tags": [
+        "Project",
+        "Environment",
+        "Owner",
+        "CostCenter",
+        "ManagedBy"
+      ],
+      "restricted_admin_ports": [
+        22,
+        3389
+      ],
+      "public_cidrs": [
+        "0.0.0.0/0",
+        "::/0"
+      ],
+      "allowed_sse_algorithms": [
+        "aws:kms",
+        "aws:kms:dsse",
+        "AES256"
+      ],
+      "public_s3_acls": [
+        "public-read",
+        "public-read-write",
+        "authenticated-read"
+      ],
       "forbidden_managed_policy_arns": [
         "arn:aws:iam::aws:policy/AdministratorAccess",
         "arn:aws:iam::aws:policy/PowerUserAccess",
         "arn:aws:iam::aws:policy/IAMFullAccess"
+      ],
+      "protected_resource_types": [
+        "aws_s3_bucket",
+        "aws_kms_key",
+        "aws_cloudwatch_log_group",
+        "aws_db_instance",
+        "aws_rds_cluster",
+        "aws_dynamodb_table",
+        "aws_efs_file_system"
       ]
     },
     "policies": {
@@ -20,70 +60,133 @@
         "namespace": "terraform.s3_public_access",
         "enforcement": "block",
         "severity": "CRITICAL",
-        "resource_types": ["aws_s3_bucket", "aws_s3_bucket_public_access_block", "aws_s3_bucket_acl", "aws_s3_bucket_policy", "aws_s3_account_public_access_block"],
+        "resource_types": [
+          "aws_s3_bucket",
+          "aws_s3_bucket_public_access_block",
+          "aws_s3_bucket_acl",
+          "aws_s3_bucket_policy",
+          "aws_s3_account_public_access_block"
+        ],
         "description": "Every S3 bucket must have a Public Access Block with all four settings enabled, must not use public ACLs, and must not have a bucket policy that allows anonymous (Principal \"*\") access.",
         "pass_message": "No public ACL, no anonymous Allow statement, and public access is fully blocked.",
-        "remediation": "Add aws_s3_bucket_public_access_block with block_public_acls, block_public_policy, ignore_public_acls and restrict_public_buckets set to true; remove public ACLs; scope bucket policy principals to specific accounts, roles or services."
+        "remediation": "Add aws_s3_bucket_public_access_block with block_public_acls, block_public_policy, ignore_public_acls and restrict_public_buckets set to true; remove public ACLs; scope bucket policy principals to specific accounts, roles or services.",
+        "mandatory": true
       },
       "POL-002": {
         "title": "Enforce storage encryption",
         "namespace": "terraform.storage_encryption",
         "enforcement": "block",
         "severity": "HIGH",
-        "resource_types": ["aws_s3_bucket", "aws_s3_bucket_server_side_encryption_configuration", "aws_ebs_volume", "aws_instance", "aws_db_instance", "aws_rds_cluster", "aws_efs_file_system"],
+        "resource_types": [
+          "aws_s3_bucket",
+          "aws_s3_bucket_server_side_encryption_configuration",
+          "aws_ebs_volume",
+          "aws_instance",
+          "aws_db_instance",
+          "aws_rds_cluster",
+          "aws_efs_file_system"
+        ],
         "description": "All storage must be encrypted at rest: S3 buckets need an explicit server-side encryption configuration with an approved algorithm, and EBS volumes, instance block devices, RDS and EFS must be encrypted.",
         "pass_message": "Encryption at rest is explicitly configured with an approved algorithm.",
-        "remediation": "Add aws_s3_bucket_server_side_encryption_configuration (aws:kms preferred) for each bucket; set encrypted = true on EBS volumes and root_block_device/ebs_block_device; set storage_encrypted = true on RDS and encrypted = true on EFS."
+        "remediation": "Add aws_s3_bucket_server_side_encryption_configuration (aws:kms preferred) for each bucket; set encrypted = true on EBS volumes and root_block_device/ebs_block_device; set storage_encrypted = true on RDS and encrypted = true on EFS.",
+        "mandatory": true
       },
       "POL-003": {
         "title": "Block public SSH / remote-admin access",
         "namespace": "terraform.network_ssh",
         "enforcement": "block",
         "severity": "CRITICAL",
-        "resource_types": ["aws_security_group", "aws_security_group_rule", "aws_vpc_security_group_ingress_rule"],
+        "resource_types": [
+          "aws_security_group",
+          "aws_security_group_rule",
+          "aws_vpc_security_group_ingress_rule"
+        ],
         "description": "No security group may allow inbound traffic on SSH (22) or RDP (3389) from 0.0.0.0/0 or ::/0, including rules that open all ports or all protocols.",
         "pass_message": "No ingress rule exposes SSH/RDP to the public internet.",
-        "remediation": "Restrict the source CIDR to an internal or VPN range (for example the admin subnet), or remove the rule and use AWS Systems Manager Session Manager instead of SSH."
+        "remediation": "Restrict the source CIDR to an internal or VPN range (for example the admin subnet), or remove the rule and use AWS Systems Manager Session Manager instead of SSH.",
+        "mandatory": true
       },
       "POL-004": {
         "title": "Approved AWS regions only",
         "namespace": "terraform.region",
         "enforcement": "block",
         "severity": "HIGH",
-        "resource_types": ["provider:aws", "*regional*"],
+        "resource_types": [
+          "provider:aws",
+          "*regional*"
+        ],
         "description": "Resources may only be deployed to AWS regions listed in settings.approved_regions. The region is read from each AWS provider configuration and from each resource's region attribute.",
         "pass_message": "Region is in the approved region list.",
-        "remediation": "Set the provider/resource region to one of the approved regions, or get the new region approved and add it to policies/opa/data/policy_config.json."
+        "remediation": "Set the provider/resource region to one of the approved regions, or get the new region approved and add it to policies/opa/data/policy_config.json.",
+        "mandatory": true
       },
       "POL-005": {
         "title": "Mandatory resource tags",
         "namespace": "terraform.tags",
         "enforcement": "block",
         "severity": "MEDIUM",
-        "resource_types": ["*taggable*"],
+        "resource_types": [
+          "*taggable*"
+        ],
         "description": "Every taggable resource must carry all mandatory tags with non-empty values (after provider default_tags are applied).",
         "pass_message": "All mandatory tags are present with non-empty values.",
-        "remediation": "Add the missing tags to the resource, or define them once in the AWS provider default_tags block."
+        "remediation": "Add the missing tags to the resource, or define them once in the AWS provider default_tags block.",
+        "mandatory": true
       },
       "POL-006": {
         "title": "Approved EC2 instance types only",
         "namespace": "terraform.ec2_instance_type",
         "enforcement": "block",
         "severity": "MEDIUM",
-        "resource_types": ["aws_instance", "aws_launch_template", "aws_spot_instance_request"],
+        "resource_types": [
+          "aws_instance",
+          "aws_launch_template",
+          "aws_spot_instance_request"
+        ],
         "description": "EC2 instances and launch templates may only use instance types listed in settings.approved_instance_types.",
         "pass_message": "Instance type is approved.",
-        "remediation": "Change instance_type to an approved type, or request approval and add the type to policies/opa/data/policy_config.json."
+        "remediation": "Change instance_type to an approved type, or request approval and add the type to policies/opa/data/policy_config.json.",
+        "mandatory": true
       },
       "POL-007": {
         "title": "Block excessive IAM permissions",
         "namespace": "terraform.iam",
         "enforcement": "block",
         "severity": "CRITICAL",
-        "resource_types": ["aws_iam_policy", "aws_iam_role_policy", "aws_iam_user_policy", "aws_iam_group_policy", "aws_iam_role", "aws_iam_role_policy_attachment", "aws_iam_user_policy_attachment", "aws_iam_group_policy_attachment", "aws_iam_policy_attachment"],
+        "resource_types": [
+          "aws_iam_policy",
+          "aws_iam_role_policy",
+          "aws_iam_user_policy",
+          "aws_iam_group_policy",
+          "aws_iam_role",
+          "aws_iam_role_policy_attachment",
+          "aws_iam_user_policy_attachment",
+          "aws_iam_group_policy_attachment",
+          "aws_iam_policy_attachment"
+        ],
         "description": "IAM policies must not Allow Action \"*\", service-wide wildcards (e.g. s3:*) on Resource \"*\", or NotAction; administrator-level managed policies must not be attached; trust policies must not let any principal assume a role.",
         "pass_message": "Permissions are scoped; no wildcard admin access or open trust policy.",
-        "remediation": "List the specific actions the workload needs and scope Resource to specific ARNs; replace AdministratorAccess/PowerUserAccess with a least-privilege customer-managed policy; restrict trust policy principals to specific services or accounts."
+        "remediation": "List the specific actions the workload needs and scope Resource to specific ARNs; replace AdministratorAccess/PowerUserAccess with a least-privilege customer-managed policy; restrict trust policy principals to specific services or accounts.",
+        "mandatory": true
+      },
+      "POL-008": {
+        "title": "Protect critical resources from destruction",
+        "namespace": "terraform.destructive_changes",
+        "enforcement": "block",
+        "severity": "HIGH",
+        "mandatory": false,
+        "resource_types": [
+          "aws_s3_bucket",
+          "aws_kms_key",
+          "aws_cloudwatch_log_group",
+          "aws_db_instance",
+          "aws_rds_cluster",
+          "aws_dynamodb_table",
+          "aws_efs_file_system"
+        ],
+        "description": "A plan must not delete or replace data-bearing or key-material resources (types in settings.protected_resource_types). Intended removals need a time-limited exception in config/exceptions.json.",
+        "pass_message": "Not deleted or replaced by this plan.",
+        "remediation": "Check why the resource is being destroyed (renamed resource, changed immutable argument, removed code). Use a moved block or lifecycle { prevent_destroy = true }; if the removal is intended, add a reviewed, time-limited exception."
       }
     }
   }

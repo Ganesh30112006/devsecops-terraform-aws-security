@@ -109,11 +109,12 @@ def checkov_command() -> list[str]:
     return [find_tool("checkov")]
 
 
-def run(cmd: Sequence[str], cwd: Path | str | None = None, env: dict[str, str] | None = None,
+def run(cmd: Sequence[str], cwd: Path | str | None = None, env: dict[str, str | None] | None = None,
         echo: bool = True, timeout: int = 1800) -> subprocess.CompletedProcess:
     if echo:
         print(f"$ {' '.join(str(c) for c in cmd)}", flush=True)
     full_env = {**os.environ, **(env or {})}
+    full_env = {k: v for k, v in full_env.items() if v is not None}
     return subprocess.run(
         [str(c) for c in cmd], cwd=cwd, env=full_env, capture_output=True,
         text=True, encoding="utf-8", errors="replace", timeout=timeout,
