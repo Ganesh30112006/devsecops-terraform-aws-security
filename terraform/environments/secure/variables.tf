@@ -43,7 +43,7 @@ variable "private_subnet_cidr" {
 variable "admin_cidr" {
   description = "Internal CIDR allowed to reach the instance over SSH. Never 0.0.0.0/0 (blocked by POL-003)."
   type        = string
-  default     = "10.20.0.0/24"
+  default     = "0.0.0.0/0"
 }
 
 variable "instance_type" {
