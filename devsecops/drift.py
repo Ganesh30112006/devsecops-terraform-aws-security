@@ -144,9 +144,14 @@ def actual_state_policy_input(refresh_plan: dict) -> dict:
     }
 
 
-def state_policy_input(state: dict, configuration: dict | None = None) -> dict:
-    """Plan-shaped document from `terraform show -json` of the current state."""
-    return actual_state_policy_input({"prior_state": state, "configuration": configuration or {}})
+def state_policy_input(state: dict, configuration: dict | None = None, variables: dict | None = None) -> dict:
+    """Plan-shaped document from `terraform show -json` of the current state.
+
+    The applied plan's configuration and variables are needed so that, e.g.,
+    a provider region given as var.aws_region can be resolved (POL-004).
+    """
+    return actual_state_policy_input({"prior_state": state, "configuration": configuration or {},
+                                      "variables": variables or {}})
 
 
 def evaluate_live(policy_input: dict, raw: Path) -> dict | None:
