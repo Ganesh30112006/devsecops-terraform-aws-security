@@ -27,7 +27,7 @@ def record(environment: str, status: str, security_report: Path | None = None,
 
     verification = None
     if state and status == "SUCCEEDED":
-        posture = drift.evaluate_live(drift.state_policy_input(state, plan.get("configuration")),
+        posture = drift.evaluate_live(drift.state_policy_input(state, plan.get("configuration"), plan.get("variables")),
                                     paths.raw_dir(environment))
         if posture:
             violations = [r for r in posture["results"] if r["status"] == "FAIL"]
