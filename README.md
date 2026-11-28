@@ -48,7 +48,7 @@ Most IaC-security projects run one scanner and print its output. This one treats
 | **Post-deploy verification** | Right after `apply`, the live state is re-checked against every policy |
 | **Continuous drift monitoring** | Daily read-only drift detection, live policy re-evaluation and automatic GitHub issues |
 | **Supply-chain hardening** | Every GitHub Action pinned to a full commit SHA; Conftest downloads verified by checksum; Terraform providers pinned by lock file |
-| **Self-testing controls** | 54 Rego unit tests, 46 Python tests, and a regression test proving the insecure stack is rejected by every mandatory policy on every run |
+| **Self-testing controls** | 54 Rego unit tests, 48 Python tests, and a regression test proving the insecure stack is rejected by every mandatory policy on every run |
 
 ## Repository layout
 
@@ -66,7 +66,8 @@ Most IaC-security projects run one scanner and print its output. This one treats
 | `.github/workflows/` | `devsecops-pipeline.yml` (validate, scan, gate, deploy) and `drift-detection.yml` (scheduled and manual) |
 | `tests/` | Python tests (parsers, gate, drift, dashboard rendering, real Conftest runs) with real tool output as fixtures |
 | `examples/insecure-change.tfvars` | Simulates a developer weakening the secure stack |
-| `docs/` | `SETUP.md` (GitHub and AWS setup) and `DEMO.md` (demonstration script) |
+| `docs/` | `SETUP.md` (GitHub and AWS setup), `DEMO.md` (demonstration script), `TEST_REPORT.md` (test evidence), `VIVA.md` (exam preparation), `EXCEPTIONS.md` (waivers) |
+| `scripts/simulate_drift.py` | Makes a real console-style change in AWS (and reverts it) to demonstrate drift detection |
 
 ## Mandatory security policies
 
@@ -177,7 +178,7 @@ Every number comes from report files. With no reports, the dashboard shows how t
 
 ```bash
 conftest verify -p policies/opa --data policies/opa/data   # 54 Rego unit tests
-python -m pytest                                          # 46 Python tests
+python -m pytest                                          # 48 Python tests
 ```
 
 ## Setting up GitHub and AWS
