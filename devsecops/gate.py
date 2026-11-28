@@ -29,6 +29,11 @@ def evaluate(report: dict[str, Any], config: dict[str, Any]) -> dict[str, Any]:
         if checkov["summary"]["parsing_errors"] > ck_cfg.get("max_parsing_errors", 0):
             reasons.append(f"Checkov could not parse {checkov['summary']['parsing_errors']} file(s)")
 
+    secrets = report.get("secrets")
+    if secrets and secrets["summary"]["failed"]:
+        files = sorted({f["file"] for f in secrets["findings"]})
+        reasons.append(f"Secrets scan: {secrets['summary']['failed']} hard-coded secret(s) in {', '.join(files[:5])}")
+
     opa = report.get("opa")
     if not opa:
         reasons.append("OPA/Conftest results are missing; the gate fails closed")

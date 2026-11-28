@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import time
 from pathlib import Path
 from typing import Any
 
@@ -49,7 +51,13 @@ def run_terraform(target: Path, raw: Path, offline: bool, backend_config: str | 
     init_cmd = [tf, "init", "-input=false", "-no-color", "-reconfigure"]
     if backend_config and not offline:
         init_cmd.append(f"-backend-config={backend_config}")
-    steps["init"] = _step("init", run(init_cmd, cwd=target, env=env))
+    # Retry init: provider downloads are the most common transient failure.
+    for attempt in range(3):
+        proc = run(init_cmd, cwd=target, env=env)
+        if proc.returncode == 0 or attempt == 2:
+            break
+        time.sleep(5 * (attempt + 1))
+    steps["init"] = _step("init", proc)
     if steps["init"] != "success":
         return {**steps, "validate": "skipped", "plan": "skipped", "show": "skipped"}, None
 
@@ -84,6 +92,29 @@ def run_checkov(target: Path, raw: Path, var_files: list[str] | None = None) -> 
     return data
 
 
+def sha256_file(path: Path) -> str | None:
+    if not path.exists():
+        return None
+    digest = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def run_secrets_scan(directory: Path, raw: Path) -> Any:
+    """Checkov secrets framework: hard-coded keys, tokens, passwords."""
+    proc = run([*checkov_command(), "-d", str(directory), "--framework", "secrets", "--skip-path", ".terraform",
+                "-o", "json", "--compact"])
+    try:
+        data = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        print(proc.stdout[-2000:], proc.stderr[-2000:])
+        return None
+    write_json(raw / "secrets.json", data)
+    return data
+
+
 def run_conftest(plan_json: Path, raw: Path) -> list | None:
     conftest = find_tool("conftest")
     proc = run([conftest, "test", str(plan_json), "-p", str(paths.POLICY_DIR), "--data", str(paths.POLICY_DATA_DIR),
@@ -109,20 +140,24 @@ def scan(target: Path, environment: str, offline: bool, backend_config: str | No
         override.write_text(OFFLINE_OVERRIDE_BODY, encoding="utf-8")
         created_override = True
     try:
-        print(f"[1/3] Terraform ({'offline' if offline else 'AWS'} plan) in {target}")
+        print(f"[1/4] Terraform ({'offline' if offline else 'AWS'} plan) in {target}")
         steps, plan = run_terraform(target, raw, offline, backend_config, var_files)
     finally:
         if created_override:
             override.unlink(missing_ok=True)
 
-    print("[2/3] Checkov static analysis")
+    print("[2/4] Checkov static analysis")
     checkov_raw = run_checkov(target, raw, var_files)
 
-    print("[3/3] OPA/Conftest policy evaluation")
+    print("[3/4] Checkov secrets scan")
+    secrets_raw = run_secrets_scan(target, raw)
+
+    print("[4/4] OPA/Conftest policy evaluation")
     conftest_raw = run_conftest(raw / "plan.json", raw) if plan else None
 
     try:
         rel = str(target.relative_to(paths.ROOT)).replace("\\", "/")
     except ValueError:
         rel = str(target)
-    return report_mod.build(environment, rel, steps, plan, checkov_raw, conftest_raw)
+    return report_mod.build(environment, rel, steps, plan, checkov_raw, conftest_raw, secrets_raw,
+                            plan_sha256=sha256_file(raw / "tfplan.binary") if plan else None)

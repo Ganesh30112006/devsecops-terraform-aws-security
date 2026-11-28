@@ -64,6 +64,31 @@ def load(directory: Path) -> Reports:
     return reports
 
 
+def tools_available() -> bool:
+    """True when the scanners needed for a local scan are installed."""
+    import importlib.util
+    import shutil
+
+    def have(name: str) -> bool:
+        return bool(os.environ.get(f"DEVSECOPS_{name.upper()}") or shutil.which(name))
+    return have("terraform") and have("conftest") and importlib.util.find_spec("checkov") is not None
+
+
+def scannable_environments() -> list[str]:
+    envs = ROOT / "terraform" / "environments"
+    return sorted((p.name for p in envs.iterdir() if p.is_dir()), key=lambda e: (e != "secure", e))
+
+
+def run_scan(environment: str, reports_dir: Path) -> tuple[bool, str]:
+    """Run an offline scan in a subprocess: the same command a user would type."""
+    import subprocess
+    import sys
+    env = {**os.environ, "DEVSECOPS_REPORTS_DIR": str(reports_dir)}
+    proc = subprocess.run([sys.executable, "-m", "devsecops", "scan", "--env", environment, "--offline", "--no-fail"],
+                          cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return proc.returncode == 0, proc.stdout + proc.stderr
+
+
 def fingerprint(directory: Path) -> tuple:
     """Cache key that changes whenever a report file is added or modified."""
     history = directory / "history"
@@ -90,6 +115,7 @@ def scan_history(scans: list[dict]) -> pd.DataFrame:
             "skipped": s.get("skipped_checks"), "checkov_failed": ck.get("failed"),
             "opa_failed": op.get("failed"), "policies_failed": op.get("policies_failed"),
             "plan_mode": r.get("terraform", {}).get("plan_mode"), "source": _src(r, "type"),
+            "score": (r.get("score") or {}).get("value"), "grade": (r.get("score") or {}).get("grade"),
             "event": _src(r, "event"), "branch": _src(r, "branch"), "commit": (_src(r, "commit") or "")[:8],
             "actor": _src(r, "actor"), "run": _src(r, "run_url"), "run_id": r["run_id"],
         })

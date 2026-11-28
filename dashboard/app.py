@@ -61,6 +61,23 @@ with st.sidebar:
     if reports.unreadable:
         st.warning(f"Skipped {len(reports.unreadable)} unreadable report file(s).")
 
+    st.divider()
+    st.subheader("Run a scan")
+    if data.tools_available():
+        target = st.selectbox("Stack", data.scannable_environments())
+        if st.button("Run offline scan", width="stretch", type="primary"):
+            with st.spinner(f"Scanning {target}: Terraform plan, Checkov, secrets, OPA ..."):
+                ok, log = data.run_scan(target, reports_dir)
+            st.cache_data.clear()
+            if ok:
+                st.success("Scan finished. Reload to see the new results.")
+            else:
+                st.error("Scan failed; see the log.")
+            with st.expander("Scan log"):
+                st.code(log[-6000:])
+    else:
+        st.caption("Install Terraform, Conftest and Checkov (`python -m devsecops doctor`) to run scans from here.")
+
 st.title("Infrastructure Security Dashboard")
 
 if reports.empty:
@@ -78,7 +95,7 @@ scan = reports.latest("scans", env)
 deploy = reports.latest("deployments", env)
 drift = reports.latest("drifts", env)
 
-tabs = st.tabs(["Overview", "Checkov findings", "Policy-as-Code (OPA)", "Infrastructure",
+tabs = st.tabs(["Overview", "Checkov findings", "Policy-as-Code (OPA)", "Compliance", "Infrastructure",
                 "Deployments", "Drift detection", "History"])
 
 # --------------------------------------------------------------------------- overview
@@ -93,12 +110,16 @@ with tabs[0]:
                    f"({src.get('event')}) · commit `{(src.get('commit') or 'n/a')[:8]}` · plan mode: "
                    f"`{scan['terraform']['plan_mode']}`" + (f" · [pipeline run]({src['run_url']})" if src.get("run_url") else ""))
 
-        c = st.columns(5)
-        c[0].metric("Overall status", s["status"])
-        c[1].metric("Total checks", s["total_checks"])
-        c[2].metric("Passed", s["passed_checks"])
-        c[3].metric("Failed", s["failed_checks"])
-        c[4].metric("Pass rate", f"{s['pass_rate']}%" if s["pass_rate"] is not None else "n/a")
+        sc = scan.get("score") or {}
+        c = st.columns(6)
+        c[0].metric("Security grade", sc.get("grade", "n/a"), help=sc.get("method", "severity-weighted pass rate"))
+        c[1].metric("Security score", f"{sc['value']} / 100" if sc.get("value") is not None else "n/a")
+        c[2].metric("Total checks", s["total_checks"])
+        c[3].metric("Passed", s["passed_checks"])
+        c[4].metric("Failed", s["failed_checks"])
+        c[5].metric("Secrets found", s.get("secrets_found", "n/a"))
+        if s.get("waived_checks"):
+            st.warning(f"{s['waived_checks']} finding(s) are waived by active time-limited exceptions (see Compliance tab).")
 
         c = st.columns(4)
         c[0].markdown(f"**Deployment status**  \n{badge(deploy['status']) if deploy else '➖ no deployment recorded'}")
@@ -163,7 +184,7 @@ with tabs[1]:
         st.caption(f"Checkov {ck['checkov_version']}. Severity source: `checkov` = reported by the tool, "
                    "`project-map` = assigned in config/checkov_severity.json, `none` = unrated.")
         f1, f2, f3 = st.columns([1, 1, 2])
-        status = f1.multiselect("Status", ["FAILED", "SKIPPED", "PASSED"], default=["FAILED", "SKIPPED"] if ck["failed"] else ["PASSED", "SKIPPED"])
+        status = f1.multiselect("Status", ["FAILED", "WAIVED", "SKIPPED", "PASSED"], default=["FAILED", "SKIPPED"] if ck["failed"] else ["PASSED", "SKIPPED"])
         sev = f2.multiselect("Severity", SEVERITIES, default=SEVERITIES)
         text = f3.text_input("Search check / resource")
         view = df[df["status"].isin(status) & df["severity"].isin(sev)]
@@ -211,7 +232,7 @@ with tabs[2]:
         st.markdown("#### Evaluation results (why each resource passed or failed)")
         res = data.opa_results(scan)
         f1, f2 = st.columns(2)
-        stat = f1.multiselect("Result", ["FAIL", "PASS"], default=["FAIL"] if op["failed"] else ["PASS"])
+        stat = f1.multiselect("Result", ["FAIL", "WAIVED", "PASS"], default=["FAIL"] if op["failed"] else ["PASS"])
         pol = f2.multiselect("Policy", sorted(res["policy_id"].unique()), default=sorted(res["policy_id"].unique()))
         view = res[res["status"].isin(stat) & res["policy_id"].isin(pol)]
         st.dataframe(view[["status", "policy_id", "severity", "resource", "message", "remediation"]],
@@ -221,8 +242,39 @@ with tabs[2]:
         with st.expander("Configured policy settings"):
             st.json(scan.get("settings", {}))
 
-# --------------------------------------------------------------------------- infrastructure
+# --------------------------------------------------------------------------- compliance
 with tabs[3]:
+    comp = (scan or {}).get("compliance")
+    if not comp:
+        st.info("No compliance data in the latest scan (re-run the scan with this version).")
+    else:
+        st.caption(comp["disclaimer"] + " Mapping: config/compliance_map.json.")
+        cols = st.columns(len(comp["frameworks"]))
+        for col, fw in zip(cols, comp["frameworks"]):
+            col.metric(fw["framework"], f"{fw['coverage']}%" if fw["coverage"] is not None else "n/a",
+                       help=f"{fw['name']}: {fw['passed']} passed, {fw['failed']} failed, {fw['not_evaluated']} not evaluated")
+        rows = [{"framework": fw["framework"], "result": k.title(), "controls": fw[k]}
+                for fw in comp["frameworks"] for k in ("passed", "failed")]
+        fig = px.bar(pd.DataFrame(rows), y="framework", x="controls", color="result", orientation="h",
+                     color_discrete_map={"Passed": PASS, "Failed": FAIL},
+                     title="Compliance controls satisfied by the automated checks")
+        st.plotly_chart(chart_layout(fig, 240), width="stretch")
+        pick = st.selectbox("Framework", [fw["name"] for fw in comp["frameworks"]])
+        fw = next(f for f in comp["frameworks"] if f["name"] == pick)
+        table = pd.DataFrame(fw["controls"])
+        table["evidence"] = table["evidence"].str.join(", ")
+        table["failing_checks"] = table["failing_checks"].str.join(", ")
+        st.dataframe(table, width="stretch", hide_index=True)
+
+    exc = (scan or {}).get("exceptions") or []
+    st.markdown("#### Policy exceptions (waivers)")
+    if not exc:
+        st.caption("No exceptions configured in config/exceptions.json: every failure blocks deployment.")
+    else:
+        st.dataframe(pd.DataFrame(exc).astype(str), width="stretch", hide_index=True)
+
+# --------------------------------------------------------------------------- infrastructure
+with tabs[4]:
     inv, origin = data.inventory(scan, deploy)
     if inv.empty:
         st.info("No resource information yet.")
@@ -243,7 +295,7 @@ with tabs[3]:
                 st.json(deploy["outputs"])
 
 # --------------------------------------------------------------------------- deployments
-with tabs[4]:
+with tabs[5]:
     df = data.deployment_history([d for d in reports.deployments if d["environment"] == env])
     if df.empty:
         st.info("No deployments recorded. Deployments are recorded by the pipeline's deploy job "
@@ -259,9 +311,18 @@ with tabs[4]:
         st.plotly_chart(chart_layout(fig, 240), width="stretch")
         st.dataframe(df.sort_values("time", ascending=False), width="stretch", hide_index=True,
                      column_config={"run": st.column_config.LinkColumn("run", display_text="open")})
+        ver = (deploy or {}).get("post_deploy_verification")
+        if ver:
+            st.markdown(f"#### Post-deploy verification of the live infrastructure {badge(ver['status'])}")
+            st.caption(f"{ver['resources_checked']} deployed resources re-checked against the OPA policies right after apply.")
+            st.dataframe(pd.DataFrame([{"policy": k, "status": v} for k, v in ver["policies"].items()]),
+                         width="stretch", hide_index=True)
+            if ver["violations"]:
+                st.dataframe(pd.DataFrame(ver["violations"])[["policy_id", "resource", "message"]],
+                             width="stretch", hide_index=True)
 
 # --------------------------------------------------------------------------- drift
-with tabs[5]:
+with tabs[6]:
     if not drift:
         st.info("No drift checks yet. Run `python -m devsecops drift --env secure` against deployed "
                 "infrastructure, or wait for the scheduled drift-detection workflow.")
@@ -307,7 +368,7 @@ with tabs[5]:
                      column_config={"run": st.column_config.LinkColumn("run", display_text="open")})
 
 # --------------------------------------------------------------------------- history
-with tabs[6]:
+with tabs[7]:
     hist = data.scan_history(reports.scans)
     scope = st.radio("Scans", ["This environment", "All environments"], horizontal=True)
     if scope == "This environment":
@@ -316,6 +377,11 @@ with tabs[6]:
         st.info("No scan history.")
     else:
         if hist["time"].nunique() > 1:
+            if hist["score"].notna().any():
+                fig = px.line(hist.sort_values("time"), x="time", y="score", markers=True, range_y=[0, 100],
+                              color_discrete_sequence=["#0072B2"], title="Security score per scan")
+                fig.update_traces(line=dict(width=2))
+                st.plotly_chart(chart_layout(fig, 260), width="stretch")
             fig = px.line(hist.sort_values("time"), x="time", y=["passed", "failed"], markers=True,
                           color_discrete_map={"passed": PASS, "failed": FAIL},
                           title="Passed and failed checks per scan")

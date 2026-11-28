@@ -90,6 +90,7 @@ jobs:
       id-token: write        # OIDC login to AWS (no long-lived keys)
       pull-requests: write   # PR summary comment
       security-events: write # Checkov SARIF upload to code scanning
+      attestations: write    # signed provenance for the approved plan
     outputs:
       decision: ${{ steps.report.outputs.decision }}
       plan_mode: ${{ steps.mode.outputs.mode }}
@@ -196,6 +197,13 @@ jobs:
             -o cli -o json -o sarif --output-file-path "$RAW_DIR" --soft-fail --compact
           cat "$RAW_DIR/results_cli.txt"
 
+      - name: Secrets scan (hard-coded keys, tokens, passwords)
+        id: secrets
+        continue-on-error: true
+        run: |
+          python -m checkov.main -d . --framework secrets --skip-path .terraform --skip-path reports \
+            -o json --compact --soft-fail > "$RAW_DIR/secrets.json"
+
       - name: OPA / Conftest policy evaluation
         id: conftest
         if: steps.show.outcome == 'success'
@@ -215,6 +223,8 @@ jobs:
             --plan-json "$RAW_DIR/plan.json" \
             --checkov-json "$RAW_DIR/results_json.json" \
             --conftest-json "$RAW_DIR/conftest.json" \
+            --secrets-json "$RAW_DIR/secrets.json" \
+            --plan-file "$TARGET_DIR/tfplan.binary" \
             --step "fmt=${{ steps.fmt.outcome }}" \
             --step "init=${{ steps.init.outcome }}" \
             --step "validate=${{ steps.validate.outcome }}" \
@@ -268,6 +278,14 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
+      # Signed SLSA provenance: proves the plan file was produced by this
+      # workflow run. The deploy job verifies it before applying.
+      - name: Attest approved plan provenance
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.report.outputs.decision == 'APPROVED' && steps.mode.outputs.mode == 'aws'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ env.TARGET_DIR }}/tfplan.binary
+
       # Only an approved plan built against real AWS state is kept for deployment.
       - name: Upload approved plan
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.report.outputs.decision == 'APPROVED' && steps.mode.outputs.mode == 'aws'
@@ -302,6 +320,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      attestations: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -322,6 +341,9 @@ jobs:
           aws-region: ${{ vars.AWS_REGION || 'ap-south-1' }}
           role-session-name: devsecops-deploy-${{ github.run_id }}
 
+      - name: Install Conftest (post-deploy verification)
+        run: bash scripts/install_conftest.sh "$CONFTEST_VERSION"
+
       - name: Download the approved plan
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -333,6 +355,17 @@ jobs:
         with:
           name: security-report-secure-${{ github.run_id }}
           path: reports/
+
+      # Two independent checks before anything touches AWS:
+      #  1. the plan's SHA-256 equals the fingerprint in the APPROVED report;
+      #  2. GitHub's signed provenance proves this workflow produced the plan.
+      - name: Verify the plan is the approved one
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m devsecops verify-plan --report reports/latest/secure/security_report.json --plan "$TARGET_DIR/tfplan.binary"
+          gh attestation verify "$TARGET_DIR/tfplan.binary" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/devsecops-pipeline.yml"
 
       - name: Terraform init
         working-directory: ${{ env.TARGET_DIR }}
@@ -366,6 +399,7 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/$RAW_DIR"
           terraform show -json > "$GITHUB_WORKSPACE/$RAW_DIR/state.json" || true
+          terraform show -json tfplan.binary > "$GITHUB_WORKSPACE/$RAW_DIR/applied_plan.json" || true
           terraform output -json > "$GITHUB_WORKSPACE/$RAW_DIR/outputs.json" || true
 
       - name: Record deployment
@@ -374,7 +408,9 @@ jobs:
           status=$([ "${{ steps.apply.outcome }}" = "success" ] && echo SUCCEEDED || echo FAILED)
           python -m devsecops record-deployment --env "$TARGET_ENV" --status "$status" \
             --report reports/latest/secure/security_report.json \
-            --state-json "$RAW_DIR/state.json" --outputs-json "$RAW_DIR/outputs.json"
+            --state-json "$RAW_DIR/state.json" --outputs-json "$RAW_DIR/outputs.json" \
+            --plan-json "$RAW_DIR/applied_plan.json" \
+            --fail-on-verification
 
       - name: Upload deployment record
         if: always()

@@ -25,6 +25,11 @@ terraform apply -var="github_repository=<owner>/<repo>"
 terraform output github_variables
 ```
 
+GitHub may issue **immutable OIDC subjects** (they include the owner and repository IDs, so a
+re-created repository with the same name cannot take over the roles). Check with
+`gh api repos/<owner>/<repo>/actions/oidc/customization/sub`; if `use_immutable_subject` is true,
+add `-var="github_subject_prefix=<sub_claim_prefix>"`.
+
 If the account already has a GitHub OIDC provider (`aws iam list-open-id-connect-providers`), add
 `-var="create_oidc_provider=false"` to reuse it unchanged.
 

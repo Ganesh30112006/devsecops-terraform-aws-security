@@ -31,6 +31,25 @@ flowchart LR
     reports --> dash[Streamlit dashboard]
 ```
 
+## What makes this project different
+
+Most IaC-security projects run one scanner and print its output. This one treats the pipeline itself as a security system:
+
+| Capability | How it works |
+|---|---|
+| **Two complementary engines** | Checkov scans the source code statically; OPA evaluates the resolved Terraform *plan*, so values coming from variables, defaults and `tfvars` are checked too. The demo shows OPA catching a change Checkov's defaults would miss |
+| **Tamper-proof deployments** | The approved plan's SHA-256 is recorded in the security report, and GitHub signs SLSA **build provenance** for it. Before `apply`, the deploy job verifies both, so only the exact bytes that were scanned can reach AWS |
+| **Least-privilege, keyless CI** | GitHub OIDC with **immutable subjects** (repository IDs, not names). A read-only *plan* role for PRs, main and drift checks; a separate *deploy* role only the approval-protected `production` environment can assume, limited to approved regions and project-prefixed resources |
+| **Security score and grade** | Severity-weighted 0–100 score with an A–F grade. Any open CRITICAL finding caps the grade at D |
+| **Compliance mapping** | Results mapped to **CIS AWS Foundations v3.0**, **NIST SP 800-53 Rev. 5** and **ISO/IEC 27001:2022** controls (`config/compliance_map.json`) |
+| **Governed exceptions** | Time-limited waivers with approver, justification and a 90-day maximum; they expire automatically ([docs/EXCEPTIONS.md](docs/EXCEPTIONS.md)) |
+| **Secrets scanning** | Hard-coded keys and tokens anywhere in the repository block the gate |
+| **Destructive-change guard** | POL-008 blocks plans that delete or replace S3 buckets, KMS keys, log groups or databases |
+| **Post-deploy verification** | Right after `apply`, the live state is re-checked against every policy |
+| **Continuous drift monitoring** | Daily read-only drift detection, live policy re-evaluation and automatic GitHub issues |
+| **Supply-chain hardening** | Every GitHub Action pinned to a full commit SHA; Conftest downloads verified by checksum; Terraform providers pinned by lock file |
+| **Self-testing controls** | 54 Rego unit tests, 46 Python tests, and a regression test proving the insecure stack is rejected by every mandatory policy on every run |
+
 ## Repository layout
 
 | Path | Contents |
@@ -38,10 +57,10 @@ flowchart LR
 | `terraform/environments/secure/` | Deployable AWS stack: VPC, private subnet, flow logs, security group, KMS key, encrypted S3 buckets, least-privilege IAM roles, IMDSv2-only EC2 instance |
 | `terraform/environments/insecure/` | Deliberately insecure stack that breaks every mandatory rule. A test fixture only, never deployed |
 | `terraform/bootstrap/` | One-time setup: state bucket, GitHub OIDC provider, plan and deploy IAM roles |
-| `policies/opa/*.rego` | Seven Rego policies (POL-001 … POL-007) and shared helpers in `lib/` |
+| `policies/opa/*.rego` | Eight Rego policies (POL-001 … POL-008) and shared helpers in `lib/` |
 | `policies/opa/data/policy_config.json` | Policy settings (approved regions, instance types, mandatory tags, …) and policy metadata |
 | `policies/opa/tests/` | Rego unit tests: positive and negative cases for every policy |
-| `config/` | Checkov config, project severity map for Checkov checks, security gate rules |
+| `config/` | Checkov config, Checkov severity map, gate rules, compliance mapping, time-limited exceptions |
 | `devsecops/` | Python backend: runs the tools, normalises reports, security gate, drift detection, deployment records |
 | `dashboard/` | Streamlit dashboard |
 | `.github/workflows/` | `devsecops-pipeline.yml` (validate, scan, gate, deploy) and `drift-detection.yml` (scheduled and manual) |
@@ -60,6 +79,7 @@ flowchart LR
 | POL-005 | Missing mandatory tags | **Block** | Every taggable resource has `Project, Environment, Owner, CostCenter, ManagedBy` with non-empty values (after `default_tags`) |
 | POL-006 | Unapproved EC2 instance type | **Block** | `aws_instance`, `aws_launch_template` and `aws_spot_instance_request` use an approved type |
 | POL-007 | Excessive IAM permissions | **Block** | No `Allow` of `Action "*"`, `service:*` on `Resource "*"`, or `NotAction`; no AdministratorAccess, PowerUserAccess or IAMFullAccess attachments; no trust policy any principal can assume |
+| POL-008 | Destroying critical resources (extra) | **Block** | No plan may delete or replace S3 buckets, KMS keys, log groups, databases or file systems (`protected_resource_types`); intended removals need a time-limited exception |
 
 The settings are configurable in `policies/opa/data/policy_config.json`. For example, adding `"eu-west-1"` to `approved_regions` allows that region without changing any Rego. Each violation says which policy failed, which resource, why, and how to fix it. Passing resources are listed too, with the reason they passed.
 
@@ -74,7 +94,13 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate      Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 
-# Scan the secure stack: gate APPROVED
+# Check that everything is installed (prints how to fix anything missing)
+python -m devsecops doctor
+
+# Run all three demonstration scenarios and compare them in one table
+python -m devsecops demo
+
+# Or run scenarios one by one. Secure stack: gate APPROVED, grade A
 python -m devsecops scan --env secure --offline
 
 # Scan the insecure stack: gate REJECTED by Checkov and all 7 OPA policies
@@ -83,7 +109,7 @@ python -m devsecops scan --env insecure --offline --no-fail
 # Simulate a developer opening SSH to the internet in the secure stack: REJECTED
 python -m devsecops scan --env secure --offline --var-file examples/insecure-change.tfvars --no-fail
 
-# Dashboard (reads reports/history/*.json)
+# Dashboard (reads reports/history/*.json; has a "Run offline scan" button)
 streamlit run dashboard/app.py
 ```
 
@@ -100,7 +126,10 @@ Each scan writes:
 
 | Command | Purpose |
 |---|---|
-| `python -m devsecops scan --env secure [--offline] [--var-file f]` | fmt → init → validate → plan → plan JSON → Checkov → Conftest → report → gate |
+| `python -m devsecops doctor` | Check Terraform, Conftest, Checkov and configuration; print how to fix problems |
+| `python -m devsecops demo` | Run the secure, insecure and weakened-secure scenarios offline and compare them |
+| `python -m devsecops scan --env secure [--offline] [--var-file f]` | fmt → init → validate → plan → plan JSON → Checkov → secrets scan → Conftest → score, compliance, exceptions → gate |
+| `python -m devsecops verify-plan --report r --plan f` | Refuse a plan whose SHA-256 differs from the approved one |
 | `python -m devsecops gate --report <file>` | Print the decision; exit 1 when REJECTED |
 | `python -m devsecops drift --env secure --backend-config backend.hcl` | Read-only drift detection (exit 2 with `--fail-on-drift`) |
 | `python -m devsecops record-deployment --env secure --status SUCCEEDED ...` | Store a deployment record (used by the pipeline) |
@@ -147,8 +176,8 @@ Every number comes from report files. With no reports, the dashboard shows how t
 ## Tests
 
 ```bash
-conftest verify -p policies/opa --data policies/opa/data   # 49 Rego unit tests
-python -m pytest                                          # 31 Python tests
+conftest verify -p policies/opa --data policies/opa/data   # 54 Rego unit tests
+python -m pytest                                          # 46 Python tests
 ```
 
 ## Setting up GitHub and AWS

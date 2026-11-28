@@ -144,6 +144,27 @@ def actual_state_policy_input(refresh_plan: dict) -> dict:
     }
 
 
+def state_policy_input(state: dict, configuration: dict | None = None) -> dict:
+    """Plan-shaped document from `terraform show -json` of the current state."""
+    return actual_state_policy_input({"prior_state": state, "configuration": configuration or {}})
+
+
+def evaluate_live(policy_input: dict, raw: Path) -> dict | None:
+    """Run the OPA policies against real resources; None when Conftest is unavailable."""
+    try:
+        conftest = find_tool("conftest")
+    except FileNotFoundError:
+        return None
+    path = write_json(raw / "live_state_input.json", policy_input)
+    proc = run([conftest, "test", str(path), "-p", str(paths.POLICY_DIR), "--data", str(paths.POLICY_DATA_DIR),
+                "--all-namespaces", "-o", "json", "--no-color"])
+    try:
+        raw_out = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return None
+    return opa_report.parse(raw_out, policy_input, read_json(paths.POLICY_CONFIG))
+
+
 def build_report(environment: str, target_dir: str, refresh_plan: dict | None, config_plan: dict | None,
                  conftest_raw: list | None, errors: list[str]) -> dict[str, Any]:
     drifted = analyze_refresh(refresh_plan) if refresh_plan else []

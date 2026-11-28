@@ -37,6 +37,17 @@ variable "github_repository" {
   }
 }
 
+variable "github_subject_prefix" {
+  description = <<-EOT
+    Prefix of the OIDC "sub" claim GitHub issues for this repository. Repositories using
+    immutable subjects send "repo:<owner>@<owner-id>/<repo>@<repo-id>"; read it with
+    gh api repos/<owner>/<repo>/actions/oidc/customization/sub (field sub_claim_prefix).
+    Defaults to "repo:<github_repository>".
+  EOT
+  type        = string
+  default     = null
+}
+
 variable "project" {
   description = "Project name prefix; the deploy role may only manage resources with this prefix."
   type        = string
@@ -74,7 +85,7 @@ locals {
   account_id   = data.aws_caller_identity.current.account_id
   state_bucket = "${var.project}-tfstate-${local.account_id}"
   oidc_host    = "token.actions.githubusercontent.com"
-  repo         = var.github_repository
+  subject      = coalesce(var.github_subject_prefix, "repo:${var.github_repository}")
 }
 
 # --- Remote state bucket -------------------------------------------------------
@@ -169,8 +180,8 @@ resource "aws_iam_role" "plan" {
       Condition = {
         StringEquals = { "${local.oidc_host}:aud" = "sts.amazonaws.com" }
         StringLike = { "${local.oidc_host}:sub" = [
-          "repo:${local.repo}:ref:refs/heads/main",
-          "repo:${local.repo}:pull_request",
+          "${local.subject}:ref:refs/heads/main",
+          "${local.subject}:pull_request",
         ] }
       }
     }]
@@ -201,7 +212,7 @@ resource "aws_iam_role" "deploy" {
       Condition = {
         StringEquals = {
           "${local.oidc_host}:aud" = "sts.amazonaws.com"
-          "${local.oidc_host}:sub" = "repo:${local.repo}:environment:production"
+          "${local.oidc_host}:sub" = "${local.subject}:environment:production"
         }
       }
     }]

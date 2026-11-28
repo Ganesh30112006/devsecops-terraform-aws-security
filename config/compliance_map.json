@@ -1,0 +1,54 @@
+{
+  "_comment": "Indicative mapping of this project's checks (OPA policy IDs and Checkov check IDs) to compliance controls. A control PASSES when every mapped check that ran passed, FAILS when any failed, and is NOT_EVALUATED when none of its checks ran. Verify control numbers against the exact benchmark version you are assessed on.",
+  "frameworks": {
+    "CIS-AWS": {
+      "name": "CIS Amazon Web Services Foundations Benchmark v3.0.0",
+      "controls": {
+        "1.16": {"title": "IAM policies that allow full \"*:*\" administrative privileges are not attached", "checks": ["POL-007", "CKV_AWS_62", "CKV_AWS_63", "CKV2_AWS_40", "CKV_AWS_274"]},
+        "2.1.1": {"title": "S3 bucket policy denies HTTP requests", "checks": ["CKV_AWS_379"]},
+        "2.1.4": {"title": "S3 buckets are configured with Block Public Access", "checks": ["POL-001", "CKV2_AWS_6", "CKV_AWS_53", "CKV_AWS_54", "CKV_AWS_55", "CKV_AWS_56"]},
+        "2.2.1": {"title": "EBS volume encryption is enabled", "checks": ["CKV_AWS_3", "CKV_AWS_8", "CKV2_AWS_2"]},
+        "3.6": {"title": "Rotation for customer-created symmetric CMKs is enabled", "checks": ["CKV_AWS_7"]},
+        "3.7": {"title": "VPC flow logging is enabled in all VPCs", "checks": ["CKV2_AWS_11"]},
+        "5.2": {"title": "No security groups allow ingress from 0.0.0.0/0 to remote server administration ports", "checks": ["POL-003", "CKV_AWS_24", "CKV_AWS_25"]},
+        "5.4": {"title": "The default security group of every VPC restricts all traffic", "checks": ["CKV2_AWS_12"]},
+        "5.6": {"title": "EC2 Metadata Service only allows IMDSv2", "checks": ["CKV_AWS_79"]}
+      }
+    },
+    "NIST-800-53": {
+      "name": "NIST SP 800-53 Rev. 5",
+      "controls": {
+        "AC-3": {"title": "Access Enforcement", "checks": ["POL-001", "CKV_AWS_70", "CKV_AWS_20", "CKV_AWS_57"]},
+        "AC-6": {"title": "Least Privilege", "checks": ["POL-007", "CKV_AWS_62", "CKV_AWS_63", "CKV_AWS_290", "CKV_AWS_355", "CKV_AWS_60"]},
+        "AC-17": {"title": "Remote Access", "checks": ["POL-003", "CKV_AWS_24", "CKV_AWS_25"]},
+        "AU-2": {"title": "Event Logging", "checks": ["CKV_AWS_18", "CKV2_AWS_11"]},
+        "AU-11": {"title": "Audit Record Retention", "checks": ["CKV_AWS_338", "CKV_AWS_66"]},
+        "CM-3": {"title": "Configuration Change Control", "checks": ["POL-008"]},
+        "CM-7": {"title": "Least Functionality", "checks": ["POL-006"]},
+        "CM-8": {"title": "System Component Inventory", "checks": ["POL-005"]},
+        "CP-9": {"title": "System Backup", "checks": ["CKV_AWS_21"]},
+        "SA-9(5)": {"title": "External System Services: Processing, Storage, and Service Location", "checks": ["POL-004"]},
+        "SC-7": {"title": "Boundary Protection", "checks": ["POL-003", "CKV2_AWS_12", "CKV_AWS_88", "CKV_AWS_130"]},
+        "SC-8": {"title": "Transmission Confidentiality and Integrity", "checks": ["CKV_AWS_379"]},
+        "SC-12": {"title": "Cryptographic Key Establishment and Management", "checks": ["CKV_AWS_7", "CKV2_AWS_64"]},
+        "SC-28": {"title": "Protection of Information at Rest", "checks": ["POL-002", "CKV_AWS_145", "CKV_AWS_3", "CKV_AWS_8", "CKV_AWS_158"]},
+        "SI-4": {"title": "System Monitoring", "checks": ["CKV_AWS_126", "CKV2_AWS_11"]}
+      }
+    },
+    "ISO-27001": {
+      "name": "ISO/IEC 27001:2022 Annex A",
+      "controls": {
+        "A.5.9": {"title": "Inventory of information and other associated assets", "checks": ["POL-005"]},
+        "A.5.15": {"title": "Access control", "checks": ["POL-001", "POL-007"]},
+        "A.5.23": {"title": "Information security for use of cloud services", "checks": ["POL-004", "POL-006"]},
+        "A.8.2": {"title": "Privileged access rights", "checks": ["POL-007", "CKV_AWS_274", "CKV2_AWS_56"]},
+        "A.8.9": {"title": "Configuration management", "checks": ["POL-006", "CKV_AWS_79"]},
+        "A.8.13": {"title": "Information backup", "checks": ["CKV_AWS_21"]},
+        "A.8.15": {"title": "Logging", "checks": ["CKV_AWS_18", "CKV2_AWS_11", "CKV_AWS_338"]},
+        "A.8.20": {"title": "Networks security", "checks": ["POL-003", "CKV2_AWS_12", "CKV_AWS_130"]},
+        "A.8.24": {"title": "Use of cryptography", "checks": ["POL-002", "CKV_AWS_7", "CKV_AWS_145", "CKV_AWS_379"]},
+        "A.8.32": {"title": "Change management", "checks": ["POL-008"]}
+      }
+    }
+  }
+}
