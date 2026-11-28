@@ -1,0 +1,382 @@
+name: DevSecOps Pipeline
+
+# Pull requests: validate + scan only, never deploy.
+# Push to main:  validate + scan; if the security gate APPROVES, the deploy job
+#                waits for a reviewer to approve the protected "production"
+#                environment, then applies exactly the plan that was scanned.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devsecops-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TF_VERSION: "1.17.2"
+  CONFTEST_VERSION: "0.71.1"
+  PYTHON_VERSION: "3.12"
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  TARGET_ENV: secure
+  TARGET_DIR: terraform/environments/secure
+  RAW_DIR: reports/raw/secure
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Proves the security controls themselves work: Rego unit tests (positive and
+  # negative cases), Python tests, and a regression test asserting that the
+  # deliberately insecure configuration is rejected by every policy.
+  # ---------------------------------------------------------------------------
+  policy-tests:
+    name: Policy and gate self-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Install Conftest and Python dependencies
+        run: |
+          bash scripts/install_conftest.sh "$CONFTEST_VERSION"
+          pip install -r requirements.txt
+
+      - name: Rego policy unit tests (conftest verify)
+        run: conftest verify -p policies/opa --data policies/opa/data --no-color
+
+      - name: Python unit and integration tests
+        run: python -m pytest
+
+      - name: Insecure configuration must be rejected
+        run: |
+          python -m devsecops scan --env insecure --offline --no-fail
+          python -m devsecops expect-rejected --report reports/latest/insecure/security_report.json
+
+      - name: Upload insecure-fixture report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: security-report-insecure-${{ github.run_id }}
+          path: |
+            reports/history/
+            reports/latest/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  # Security validation of the deployable configuration.
+  # ---------------------------------------------------------------------------
+  security-validation:
+    name: Security validation (${{ github.event_name }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write        # OIDC login to AWS (no long-lived keys)
+      pull-requests: write   # PR summary comment
+      security-events: write # Checkov SARIF upload to code scanning
+    outputs:
+      decision: ${{ steps.report.outputs.decision }}
+      plan_mode: ${{ steps.mode.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Install Checkov, Conftest and Python dependencies
+        run: |
+          bash scripts/install_conftest.sh "$CONFTEST_VERSION"
+          pip install -r requirements.txt
+          python -m checkov.main --version
+
+      # AWS mode needs the repository variable AWS_ROLE_ARN and is not used for
+      # pull requests from forks (they get no OIDC token). Otherwise the plan is
+      # built offline: every security check still runs, but it can never deploy.
+      - name: Select plan mode
+        id: mode
+        env:
+          ROLE: ${{ vars.AWS_ROLE_ARN }}
+          FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          if [ -n "$ROLE" ] && [ "$FORK" != "true" ]; then echo "mode=aws" >> "$GITHUB_OUTPUT"; else echo "mode=offline" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Configure AWS credentials (OIDC)
+        if: steps.mode.outputs.mode == 'aws'
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-south-1' }}
+          role-session-name: devsecops-validate-${{ github.run_id }}
+
+      - name: Prepare Terraform backend
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
+          STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          STATE_KEY: ${{ vars.TF_STATE_KEY || 'devsecops/secure/terraform.tfstate' }}
+          STATE_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+        run: |
+          mkdir -p "$RAW_DIR"
+          if [ "$MODE" = "aws" ]; then
+            printf 'bucket       = "%s"\nkey          = "%s"\nregion       = "%s"\nencrypt      = true\nuse_lockfile = true\n' \
+              "$STATE_BUCKET" "$STATE_KEY" "$STATE_REGION" > "$TARGET_DIR/backend.hcl"
+            echo "TF_CLI_ARGS_init=-backend-config=backend.hcl" >> "$GITHUB_ENV"
+          else
+            printf 'terraform {\n  backend "local" {}\n}\n' > "$TARGET_DIR/zz_offline_backend_override.tf"
+            echo "TF_VAR_offline_plan=true" >> "$GITHUB_ENV"
+            echo "::notice::Offline plan: AWS is not configured for this run, so security checks run but nothing can be deployed."
+          fi
+
+      # Each step records its outcome and the gate (below) makes the decision,
+      # so that one failure does not hide the results of the other checks.
+      - name: Terraform format check
+        id: fmt
+        continue-on-error: true
+        run: terraform fmt -check -recursive -diff terraform/
+
+      - name: Terraform init
+        id: init
+        continue-on-error: true
+        working-directory: ${{ env.TARGET_DIR }}
+        run: terraform init -input=false -no-color
+
+      - name: Terraform validate
+        id: validate
+        continue-on-error: true
+        working-directory: ${{ env.TARGET_DIR }}
+        run: terraform validate -no-color
+
+      - name: Terraform plan
+        id: plan
+        continue-on-error: true
+        working-directory: ${{ env.TARGET_DIR }}
+        run: terraform plan -input=false -no-color -lock-timeout=5m -out=tfplan.binary
+
+      - name: Terraform plan JSON
+        id: show
+        if: steps.plan.outcome == 'success'
+        continue-on-error: true
+        working-directory: ${{ env.TARGET_DIR }}
+        run: terraform show -json tfplan.binary > "$GITHUB_WORKSPACE/$RAW_DIR/plan.json"
+
+      - name: Checkov security scan
+        id: checkov
+        continue-on-error: true
+        run: |
+          # --soft-fail: Checkov only records results; the security gate below decides.
+          python -m checkov.main -d "$TARGET_DIR" --config-file config/checkov.yaml \
+            -o cli -o json -o sarif --output-file-path "$RAW_DIR" --soft-fail --compact
+          cat "$RAW_DIR/results_cli.txt"
+
+      - name: OPA / Conftest policy evaluation
+        id: conftest
+        if: steps.show.outcome == 'success'
+        continue-on-error: true
+        run: |
+          conftest test "$RAW_DIR/plan.json" -p policies/opa --data policies/opa/data \
+            --all-namespaces -o json --no-color > "$RAW_DIR/conftest.json" || true
+          # Human-readable copy in the job log (annotations on failures).
+          conftest test "$RAW_DIR/plan.json" -p policies/opa --data policies/opa/data \
+            --all-namespaces -o github --no-color || true
+
+      - name: Security report and gate decision
+        id: report
+        if: always()
+        run: |
+          python -m devsecops report --env "$TARGET_ENV" --target-dir "$TARGET_DIR" \
+            --plan-json "$RAW_DIR/plan.json" \
+            --checkov-json "$RAW_DIR/results_json.json" \
+            --conftest-json "$RAW_DIR/conftest.json" \
+            --step "fmt=${{ steps.fmt.outcome }}" \
+            --step "init=${{ steps.init.outcome }}" \
+            --step "validate=${{ steps.validate.outcome }}" \
+            --step "plan=${{ steps.plan.outcome }}" \
+            --step "show=${{ steps.show.outcome }}"
+
+      - name: Upload Checkov SARIF to code scanning
+        if: always() && hashFiles('reports/raw/secure/results_sarif.sarif') != ''
+        continue-on-error: true   # code scanning may be unavailable on private repos
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: reports/raw/secure/results_sarif.sarif
+          category: checkov
+
+      - name: Comment security summary on the pull request
+        if: always() && github.event_name == 'pull_request' && steps.report.outcome == 'success'
+        continue-on-error: true   # fork PRs get a read-only token
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('reports/latest/secure/summary.md', 'utf8');
+            const marker = '<!-- devsecops-security-report -->';
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const mine = comments.find(c => c.body && c.body.includes(marker));
+            if (mine) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+      - name: Record blocked deployment
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.report.outputs.decision == 'REJECTED'
+        run: |
+          python -m devsecops record-deployment --env "$TARGET_ENV" --status BLOCKED \
+            --report reports/latest/secure/security_report.json \
+            --note "Security gate rejected commit ${GITHUB_SHA::8}; nothing was deployed."
+
+      - name: Upload security report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: security-report-secure-${{ github.run_id }}
+          path: |
+            reports/history/
+            reports/latest/
+            reports/raw/secure/results_json.json
+            reports/raw/secure/conftest.json
+          if-no-files-found: warn
+          retention-days: 90
+
+      # Only an approved plan built against real AWS state is kept for deployment.
+      - name: Upload approved plan
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.report.outputs.decision == 'APPROVED' && steps.mode.outputs.mode == 'aws'
+        uses: actions/upload-artifact@v7
+        with:
+          name: tfplan-${{ github.run_id }}
+          path: ${{ env.TARGET_DIR }}/tfplan.binary
+          retention-days: 3
+
+      - name: Enforce security gate
+        if: always()
+        run: python -m devsecops gate --report reports/latest/secure/security_report.json
+
+  # ---------------------------------------------------------------------------
+  # Deployment: push to main only, gate APPROVED, AWS configured, and a human
+  # approval on the protected "production" environment.
+  # ---------------------------------------------------------------------------
+  deploy:
+    name: Deploy to AWS (requires approval)
+    needs: [policy-tests, security-validation]
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.security-validation.outputs.decision == 'APPROVED' &&
+      needs.security-validation.outputs.plan_mode == 'aws'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          # Separate role that only the protected "production" environment may assume.
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN || vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-south-1' }}
+          role-session-name: devsecops-deploy-${{ github.run_id }}
+
+      - name: Download the approved plan
+        uses: actions/download-artifact@v8
+        with:
+          name: tfplan-${{ github.run_id }}
+          path: ${{ env.TARGET_DIR }}
+
+      - name: Download the security report that approved it
+        uses: actions/download-artifact@v8
+        with:
+          name: security-report-secure-${{ github.run_id }}
+          path: reports/
+
+      - name: Terraform init
+        working-directory: ${{ env.TARGET_DIR }}
+        env:
+          STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          STATE_KEY: ${{ vars.TF_STATE_KEY || 'devsecops/secure/terraform.tfstate' }}
+          STATE_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+        run: |
+          printf 'bucket       = "%s"\nkey          = "%s"\nregion       = "%s"\nencrypt      = true\nuse_lockfile = true\n' \
+            "$STATE_BUCKET" "$STATE_KEY" "$STATE_REGION" > backend.hcl
+          terraform init -input=false -no-color -backend-config=backend.hcl
+
+      # Applies exactly the scanned plan. Terraform refuses a stale plan if the
+      # state changed after the scan, so nothing unscanned can be applied.
+      - name: Terraform apply (approved plan)
+        id: apply
+        continue-on-error: true
+        working-directory: ${{ env.TARGET_DIR }}
+        run: terraform apply -input=false -no-color tfplan.binary
+
+      # Updates the STATE only (no infrastructure change) so computed attributes
+      # filled in by companion resources are not reported as drift later.
+      - name: Synchronise state after apply (refresh-only)
+        if: steps.apply.outcome == 'success'
+        working-directory: ${{ env.TARGET_DIR }}
+        run: terraform apply -refresh-only -auto-approve -input=false -no-color
+
+      - name: Capture deployed state
+        if: always()
+        working-directory: ${{ env.TARGET_DIR }}
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/$RAW_DIR"
+          terraform show -json > "$GITHUB_WORKSPACE/$RAW_DIR/state.json" || true
+          terraform output -json > "$GITHUB_WORKSPACE/$RAW_DIR/outputs.json" || true
+
+      - name: Record deployment
+        if: always()
+        run: |
+          status=$([ "${{ steps.apply.outcome }}" = "success" ] && echo SUCCEEDED || echo FAILED)
+          python -m devsecops record-deployment --env "$TARGET_ENV" --status "$status" \
+            --report reports/latest/secure/security_report.json \
+            --state-json "$RAW_DIR/state.json" --outputs-json "$RAW_DIR/outputs.json"
+
+      - name: Upload deployment record
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: deployment-record-${{ github.run_id }}
+          path: reports/history/deployment-*.json
+          retention-days: 90
+
+      - name: Fail if apply failed
+        if: steps.apply.outcome != 'success'
+        run: |
+          echo "::error::terraform apply failed; see the 'Terraform apply' step."
+          exit 1

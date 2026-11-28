@@ -1,0 +1,82 @@
+[
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.ec2_instance_type",
+  "successes": 2
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.iam",
+  "successes": 7
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.tags_test",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.s3_public_access_test",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "lib.terraform",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.s3_public_access",
+  "successes": 7
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.network_ssh_test",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.network_ssh",
+  "successes": 3
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.storage_encryption",
+  "successes": 7
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.ec2_instance_type_test",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.region",
+  "successes": 3
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.tags",
+  "successes": 1
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.storage_encryption_test",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.iam_test",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "tests.helpers",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.region_test",
+  "successes": 0
+ }
+]

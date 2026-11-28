@@ -1,0 +1,191 @@
+{
+ "format_version": "1.2",
+ "resource_changes": [
+  {
+   "address": "aws_security_group.app",
+   "mode": "managed",
+   "type": "aws_security_group",
+   "name": "app",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "description": "Application instance: SSH from the admin CIDR only, HTTPS inside the VPC",
+     "egress": [
+      {
+       "cidr_blocks": [
+        "10.20.0.0/16"
+       ],
+       "description": "HTTPS to AWS service endpoints inside the VPC",
+       "from_port": 443,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 443
+      }
+     ],
+     "ingress": [
+      {
+       "cidr_blocks": [
+        "10.20.0.0/16"
+       ],
+       "description": "HTTPS from inside the VPC",
+       "from_port": 443,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 443
+      },
+      {
+       "cidr_blocks": [
+        "10.20.0.0/24"
+       ],
+       "description": "SSH from the internal admin network only",
+       "from_port": 22,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 22
+      },
+      {
+       "cidr_blocks": [
+        "0.0.0.0/0"
+       ],
+       "description": "temp debug access",
+       "from_port": 22,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 22
+      }
+     ],
+     "name": "devsecops-capstone-dev-app-sg",
+     "region": "ap-south-1",
+     "revoke_rules_on_delete": false,
+     "tags": {
+      "Name": "devsecops-capstone-dev-app-sg",
+      "Debug": "true"
+     },
+     "tags_all": {
+      "CostCenter": "CSE-CAPSTONE-1",
+      "Environment": "dev",
+      "ManagedBy": "Terraform",
+      "Name": "devsecops-capstone-dev-app-sg",
+      "Owner": "cse-capstone-team",
+      "Project": "devsecops-capstone"
+     },
+     "timeouts": null,
+     "id": "sg-0abc1234def567890"
+    },
+    "after": {
+     "description": "Application instance: SSH from the admin CIDR only, HTTPS inside the VPC",
+     "egress": [
+      {
+       "cidr_blocks": [
+        "10.20.0.0/16"
+       ],
+       "description": "HTTPS to AWS service endpoints inside the VPC",
+       "from_port": 443,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 443
+      }
+     ],
+     "ingress": [
+      {
+       "cidr_blocks": [
+        "10.20.0.0/16"
+       ],
+       "description": "HTTPS from inside the VPC",
+       "from_port": 443,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 443
+      },
+      {
+       "cidr_blocks": [
+        "10.20.0.0/24"
+       ],
+       "description": "SSH from the internal admin network only",
+       "from_port": 22,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 22
+      }
+     ],
+     "name": "devsecops-capstone-dev-app-sg",
+     "region": "ap-south-1",
+     "revoke_rules_on_delete": false,
+     "tags": {
+      "Name": "devsecops-capstone-dev-app-sg"
+     },
+     "tags_all": {
+      "CostCenter": "CSE-CAPSTONE-1",
+      "Environment": "dev",
+      "ManagedBy": "Terraform",
+      "Name": "devsecops-capstone-dev-app-sg",
+      "Owner": "cse-capstone-team",
+      "Project": "devsecops-capstone"
+     },
+     "timeouts": null,
+     "id": "sg-0abc1234def567890"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_s3_bucket_public_access_block.data",
+   "mode": "managed",
+   "type": "aws_s3_bucket_public_access_block",
+   "name": "data",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "block_public_acls": true,
+     "block_public_policy": true,
+     "ignore_public_acls": true,
+     "region": "ap-south-1",
+     "restrict_public_buckets": true,
+     "skip_destroy": null,
+     "id": "id-0022"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_vpc.main",
+   "mode": "managed",
+   "type": "aws_vpc",
+   "name": "main",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {},
+    "after": {},
+    "after_unknown": {}
+   }
+  }
+ ]
+}

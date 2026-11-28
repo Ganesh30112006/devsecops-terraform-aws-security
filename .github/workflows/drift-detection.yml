@@ -1,0 +1,122 @@
+name: Drift Detection
+
+# Read-only: runs terraform plan -refresh-only and terraform plan, re-checks the
+# live resources against the OPA policies, and reports. It never applies,
+# imports, or destroys anything.
+on:
+  schedule:
+    - cron: "30 1 * * *"   # daily at 01:30 UTC (07:00 IST)
+  workflow_dispatch:
+    inputs:
+      fail_on_drift:
+        description: "Mark the run as failed when drift is found"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: drift-detection
+  cancel-in-progress: false
+
+env:
+  TF_VERSION: "1.17.2"
+  CONFTEST_VERSION: "0.71.1"
+  PYTHON_VERSION: "3.12"
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  TARGET_DIR: terraform/environments/secure
+
+jobs:
+  not-configured:
+    name: AWS not configured
+    if: vars.AWS_ROLE_ARN == ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::warning::Set the AWS_ROLE_ARN and TF_STATE_BUCKET repository variables to enable drift detection (see docs/SETUP.md)."
+
+  drift:
+    name: Detect drift (secure)
+    if: vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Install Conftest
+        run: bash scripts/install_conftest.sh "$CONFTEST_VERSION"
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-south-1' }}
+          role-session-name: devsecops-drift-${{ github.run_id }}
+
+      - name: Write backend configuration
+        env:
+          STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          STATE_KEY: ${{ vars.TF_STATE_KEY || 'devsecops/secure/terraform.tfstate' }}
+          STATE_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+        run: |
+          printf 'bucket       = "%s"\nkey          = "%s"\nregion       = "%s"\nencrypt      = true\nuse_lockfile = true\n' \
+            "$STATE_BUCKET" "$STATE_KEY" "$STATE_REGION" > "$TARGET_DIR/backend.hcl"
+
+      - name: Detect drift
+        id: drift
+        run: python -m devsecops drift --env secure --backend-config backend.hcl
+
+      - name: Upload drift report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: drift-report-${{ github.run_id }}
+          path: |
+            reports/history/
+            reports/latest/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Open or update the drift issue
+        if: always() && steps.drift.outputs.drift_status != ''
+        uses: actions/github-script@v9
+        env:
+          STATUS: ${{ steps.drift.outputs.drift_status }}
+        with:
+          script: |
+            const fs = require('fs');
+            const { owner, repo } = context.repo;
+            const status = process.env.STATUS;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const body = fs.readFileSync('reports/latest/secure/drift_summary.md', 'utf8') + `\n\n[Workflow run](${runUrl})`;
+            const open = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', labels: 'drift' });
+            const existing = open.find(i => !i.pull_request);
+            if (status === 'DRIFT_DETECTED') {
+              if (existing) {
+                await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body });
+              } else {
+                await github.rest.issues.create({ owner, repo, title: 'Infrastructure drift detected (secure)', body, labels: ['drift', 'security'] });
+              }
+            } else if (status === 'IN_SYNC' && existing) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body: `Infrastructure is back in sync.\n\n${body}` });
+              await github.rest.issues.update({ owner, repo, issue_number: existing.number, state: 'closed' });
+            }
+
+      - name: Fail on drift (optional)
+        if: inputs.fail_on_drift && steps.drift.outputs.drift_status == 'DRIFT_DETECTED'
+        run: |
+          echo "::error::Infrastructure drift detected."
+          exit 1

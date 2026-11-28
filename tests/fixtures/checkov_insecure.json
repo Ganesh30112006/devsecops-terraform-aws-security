@@ -1,0 +1,3729 @@
+{
+ "check_type": "terraform",
+ "results": {
+  "passed_checks": [
+   {
+    "check_id": "CKV_AWS_41",
+    "bc_check_id": "BC_AWS_SECRETS_5",
+    "check_name": "Ensure no hard coded AWS access key and secret key exists in provider",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": []
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     34,
+     39
+    ],
+    "resource": "aws.default",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.provider.aws.credentials",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/secrets-policies/bc-aws-secrets-5",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_260",
+    "bc_check_id": "BC_AWS_NETWORKING_67",
+    "check_name": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 80",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": []
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     53,
+     82
+    ],
+    "resource": "aws_security_group.open_admin",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.SecurityGroupUnrestrictedIngress80",
+    "fixed_definition": null,
+    "entity_tags": {
+     "Name": "open-admin"
+    },
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/ensure-aws-security-groups-do-not-allow-ingress-from-00000-to-port-80",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_277",
+    "bc_check_id": "BC_AWS_NETWORKING_78",
+    "check_name": "Ensure no security groups allow ingress from 0.0.0.0:0 to port -1",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": []
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     53,
+     82
+    ],
+    "resource": "aws_security_group.open_admin",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.SecurityGroupUnrestrictedIngressAny",
+    "fixed_definition": null,
+    "entity_tags": {
+     "Name": "open-admin"
+    },
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/ensure-aws-security-group-does-not-allow-all-traffic-on-all-ports",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_277",
+    "bc_check_id": "BC_AWS_NETWORKING_78",
+    "check_name": "Ensure no security groups allow ingress from 0.0.0.0:0 to port -1",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": [
+      "from_port",
+      "to_port",
+      "cidr_blocks",
+      "ipv6_cidr_blocks"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     85,
+     92
+    ],
+    "resource": "aws_security_group_rule.all_traffic",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.SecurityGroupUnrestrictedIngressAny",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/ensure-aws-security-group-does-not-allow-all-traffic-on-all-ports",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_93",
+    "bc_check_id": "BC_AWS_S3_24",
+    "check_name": "Ensure S3 bucket policy does not lockout all but root user. (Prevent lockouts needing root account fixes)",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": [
+      "policy"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     97,
+     99
+    ],
+    "resource": "aws_s3_bucket.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.S3ProtectAgainstPolicyLockout",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/bc-aws-s3-24",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_375",
+    "bc_check_id": "BC_AWS_NETWORKING_98",
+    "check_name": "Ensure AWS S3 bucket does not have global view ACL permissions enabled",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": []
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     110,
+     115
+    ],
+    "resource": "aws_s3_bucket_acl.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.S3GlobalViewACL",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/bc-aws-375",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_93",
+    "bc_check_id": "BC_AWS_S3_24",
+    "check_name": "Ensure S3 bucket policy does not lockout all but root user. (Prevent lockouts needing root account fixes)",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": [
+      "policy"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     118,
+     133
+    ],
+    "resource": "aws_s3_bucket_policy.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.S3ProtectAgainstPolicyLockout",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/bc-aws-s3-24",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_93",
+    "bc_check_id": "BC_AWS_S3_24",
+    "check_name": "Ensure S3 bucket policy does not lockout all but root user. (Prevent lockouts needing root account fixes)",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": [
+      "policy"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     136,
+     138
+    ],
+    "resource": "aws_s3_bucket.backups",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.S3ProtectAgainstPolicyLockout",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/bc-aws-s3-24",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_46",
+    "bc_check_id": "BC_AWS_SECRETS_1",
+    "check_name": "Ensure no hard-coded secrets exist in EC2 user data",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": [
+      "user_data"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     158,
+     169
+    ],
+    "resource": "aws_instance.web",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.EC2Credentials",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/secrets-policies/bc-aws-secrets-1",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_393",
+    "bc_check_id": null,
+    "check_name": "Ensure AWS GitHub Actions OIDC authorization policies only allow safe claims and claim order on IAM role",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": [
+      "assume_role_policy"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     190,
+     203
+    ],
+    "resource": "aws_iam_role.ci",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.GithubActionsOIDCTrustPolicyOnRole",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": {},
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": null,
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_274",
+    "bc_check_id": "BC_AWS_IAM_78",
+    "check_name": "Disallow IAM roles, users, and groups from using the AWS AdministratorAccess policy",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": []
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     190,
+     203
+    ],
+    "resource": "aws_iam_role.ci",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMManagedAdminPolicy",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-274",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_61",
+    "bc_check_id": "BC_AWS_IAM_45",
+    "check_name": "Ensure AWS IAM policy does not allow assume role permission across all services",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": [
+      "assume_role_policy"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     190,
+     203
+    ],
+    "resource": "aws_iam_role.ci",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMRoleAllowAssumeFromAccount",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-iam-45",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_274",
+    "bc_check_id": "BC_AWS_IAM_78",
+    "check_name": "Disallow IAM roles, users, and groups from using the AWS AdministratorAccess policy",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": []
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     211,
+     214
+    ],
+    "resource": "aws_iam_role_policy_attachment.ci_god_mode",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMManagedAdminPolicy",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-274",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_62",
+    "bc_check_id": "BC_AWS_IAM_47",
+    "check_name": "Ensure IAM policies that allow full \"*-*\" administrative privileges are not created",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": [
+      "policy",
+      "inline_policy"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     221,
+     235
+    ],
+    "resource": "aws_iam_user_policy.deployer_s3",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMAdminPolicyDocument",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-iam-45",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_287",
+    "bc_check_id": "BC_AWS_IAM_82",
+    "check_name": "Ensure IAM policies does not allow credentials exposure",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": []
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     221,
+     235
+    ],
+    "resource": "aws_iam_user_policy.deployer_s3",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMCredentialsExposure",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-287",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_286",
+    "bc_check_id": "BC_AWS_IAM_81",
+    "check_name": "Ensure IAM policies does not allow privilege escalation",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": []
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     221,
+     235
+    ],
+    "resource": "aws_iam_user_policy.deployer_s3",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMPrivilegeEscalation",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-286",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_63",
+    "bc_check_id": "BC_AWS_IAM_48",
+    "check_name": "Ensure no IAM policies documents allow \"*\" as a statement's actions",
+    "check_result": {
+     "result": "PASSED",
+     "evaluated_keys": [
+      "policy",
+      "inline_policy"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     221,
+     235
+    ],
+    "resource": "aws_iam_user_policy.deployer_s3",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMStarActionPolicyDocument",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/iam-48",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_56",
+    "bc_check_id": "BC_AWS_IAM_75",
+    "check_name": "Ensure AWS Managed IAMFullAccess IAM policy is not used.",
+    "check_result": {
+     "result": "PASSED",
+     "entity": {
+      "aws_iam_role": {
+       "ci": {
+        "__end_line__": 203,
+        "__start_line__": 190,
+        "assume_role_policy": [
+         {
+          "Version": "2012-10-17",
+          "Statement": [
+           {
+            "Effect": "Allow",
+            "Principal": {
+             "AWS": "*"
+            },
+            "Action": "sts:AssumeRole"
+           }
+          ]
+         }
+        ],
+        "name": [
+         "insecure-ci-role"
+        ],
+        "__address__": "aws_iam_role.ci",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "name",
+      "arn",
+      "policy_arn",
+      "managed_policy_arn",
+      "managed_policy_arns/*"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     190,
+     203
+    ],
+    "resource": "aws_iam_role.ci",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-2-56",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_56",
+    "bc_check_id": "BC_AWS_IAM_75",
+    "check_name": "Ensure AWS Managed IAMFullAccess IAM policy is not used.",
+    "check_result": {
+     "result": "PASSED",
+     "entity": {
+      "aws_iam_role_policy_attachment": {
+       "ci_admin": {
+        "__end_line__": 209,
+        "__start_line__": 206,
+        "policy_arn": [
+         "arn:aws:iam::aws:policy/AdministratorAccess"
+        ],
+        "role": [
+         "insecure-ci-role"
+        ],
+        "__address__": "aws_iam_role_policy_attachment.ci_admin",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "name",
+      "arn",
+      "policy_arn",
+      "managed_policy_arn",
+      "managed_policy_arns/*"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     206,
+     209
+    ],
+    "resource": "aws_iam_role_policy_attachment.ci_admin",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-2-56",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_2",
+    "bc_check_id": "BC_AWS_GENERAL_60",
+    "check_name": "Ensure that only encrypted EBS volumes are attached to EC2 instances",
+    "check_result": {
+     "result": "PASSED",
+     "entity": {
+      "aws_ebs_volume": {
+       "scratch": {
+        "__end_line__": 153,
+        "__start_line__": 149,
+        "availability_zone": [
+         "eu-west-3a"
+        ],
+        "encrypted": [
+         false
+        ],
+        "size": [
+         20
+        ],
+        "__address__": "aws_ebs_volume.scratch",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "encrypted",
+      "resource_type"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     149,
+     153
+    ],
+    "resource": "aws_ebs_volume.scratch",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-only-encrypted-ebs-volumes-are-attached-to-ec2-instances",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_22",
+    "bc_check_id": "BC_AWS_IAM_67",
+    "check_name": "Ensure an IAM User does not have access to the console",
+    "check_result": {
+     "result": "PASSED",
+     "entity": {
+      "aws_iam_user": {
+       "deployer": {
+        "__end_line__": 219,
+        "__start_line__": 217,
+        "name": [
+         "insecure-deployer"
+        ],
+        "__address__": "aws_iam_user.deployer",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "resource_type"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     217,
+     219
+    ],
+    "resource": "aws_iam_user.deployer",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/ensure-an-iam-user-does-not-have-access-to-the-console-group",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_5",
+    "bc_check_id": "BC_AWS_NETWORKING_51",
+    "check_name": "Ensure that Security Groups are attached to another resource",
+    "check_result": {
+     "result": "PASSED",
+     "entity": {
+      "aws_security_group": {
+       "open_admin": {
+        "__end_line__": 82,
+        "__start_line__": 53,
+        "description": [
+         "Allows admin access from anywhere"
+        ],
+        "egress": [
+         {
+          "cidr_blocks": [
+           [
+            "0.0.0.0/0"
+           ]
+          ],
+          "from_port": [
+           0
+          ],
+          "protocol": [
+           "-1"
+          ],
+          "to_port": [
+           0
+          ]
+         }
+        ],
+        "ingress": [
+         {
+          "cidr_blocks": [
+           [
+            "0.0.0.0/0"
+           ]
+          ],
+          "description": [
+           "SSH from anywhere"
+          ],
+          "from_port": [
+           22
+          ],
+          "protocol": [
+           "tcp"
+          ],
+          "to_port": [
+           22
+          ]
+         },
+         {
+          "description": [
+           "RDP from anywhere"
+          ],
+          "from_port": [
+           3389
+          ],
+          "ipv6_cidr_blocks": [
+           [
+            "::/0"
+           ]
+          ],
+          "protocol": [
+           "tcp"
+          ],
+          "to_port": [
+           3389
+          ]
+         }
+        ],
+        "name": [
+         "open-admin"
+        ],
+        "tags": [
+         {
+          "Name": "open-admin"
+         }
+        ],
+        "vpc_id": [
+         "aws_vpc.legacy.id"
+        ],
+        "__address__": "aws_security_group.open_admin",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "networking",
+      "resource_type"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     53,
+     82
+    ],
+    "resource": "aws_security_group.open_admin",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": {
+     "Name": "open-admin"
+    },
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/ensure-that-security-groups-are-attached-to-ec2-instances-or-elastic-network-interfaces-enis",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_43",
+    "bc_check_id": "BC_AWS_IAM_70",
+    "check_name": "Ensure S3 Bucket does not allow access to all Authenticated users",
+    "check_result": {
+     "result": "PASSED",
+     "entity": {
+      "aws_s3_bucket_acl": {
+       "public_assets": {
+        "__end_line__": 115,
+        "__start_line__": 110,
+        "acl": [
+         "public-read"
+        ],
+        "bucket": [
+         "aws_s3_bucket.public_assets.id"
+        ],
+        "depends_on": [
+         [
+          "aws_s3_bucket_ownership_controls.public_assets"
+         ]
+        ],
+        "__address__": "aws_s3_bucket_acl.public_assets",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "access_control_policy/grant/*/grantee/uri"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     110,
+     115
+    ],
+    "resource": "aws_s3_bucket_acl.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/ensure-s3-bucket-does-not-allow-access-to-all-authenticated-users",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_20",
+    "bc_check_id": "BC_AWS_S3_1",
+    "check_name": "S3 Bucket has an ACL defined which allows public READ access.",
+    "check_result": {
+     "result": "PASSED",
+     "entity": {
+      "aws_s3_bucket": {
+       "backups": {
+        "__end_line__": 138,
+        "__start_line__": 136,
+        "bucket": [
+         "insecure-backups-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.backups",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "access_control_policy/grant/*/grantee/uri",
+      "access_control_policy",
+      "access_control_policy/grant",
+      "acl",
+      "resource_type"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     136,
+     138
+    ],
+    "resource": "aws_s3_bucket.backups",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-1-acl-read-permissions-everyone",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_57",
+    "bc_check_id": "BC_AWS_S3_2",
+    "check_name": "S3 Bucket has an ACL defined which allows public WRITE access.",
+    "check_result": {
+     "result": "PASSED",
+     "entity": {
+      "aws_s3_bucket": {
+       "public_assets": {
+        "__end_line__": 99,
+        "__start_line__": 97,
+        "bucket": [
+         "insecure-public-assets-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.public_assets",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "access_control_policy/grant/*/permission",
+      "access_control_policy/grant/*/grantee/uri",
+      "access_control_policy",
+      "acl",
+      "resource_type",
+      "access_control_policy/grant"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     97,
+     99
+    ],
+    "resource": "aws_s3_bucket.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-2-acl-write-permissions-everyone",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_57",
+    "bc_check_id": "BC_AWS_S3_2",
+    "check_name": "S3 Bucket has an ACL defined which allows public WRITE access.",
+    "check_result": {
+     "result": "PASSED",
+     "entity": {
+      "aws_s3_bucket": {
+       "backups": {
+        "__end_line__": 138,
+        "__start_line__": 136,
+        "bucket": [
+         "insecure-backups-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.backups",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "access_control_policy/grant/*/permission",
+      "access_control_policy/grant/*/grantee/uri",
+      "access_control_policy",
+      "acl",
+      "resource_type",
+      "access_control_policy/grant"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     136,
+     138
+    ],
+    "resource": "aws_s3_bucket.backups",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-2-acl-write-permissions-everyone",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_19",
+    "bc_check_id": "BC_AWS_S3_14",
+    "check_name": "Ensure all data stored in the S3 bucket is securely encrypted at rest",
+    "check_result": {
+     "result": "PASSED",
+     "entity": {
+      "aws_s3_bucket": {
+       "public_assets": {
+        "__end_line__": 99,
+        "__start_line__": 97,
+        "bucket": [
+         "insecure-public-assets-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.public_assets",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "server_side_encryption_configuration/rule/apply_server_side_encryption_by_default/sse_algorithm",
+      "resource_type",
+      "rule/apply_server_side_encryption_by_default/sse_algorithm"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     97,
+     99
+    ],
+    "resource": "aws_s3_bucket.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-14-data-encrypted-at-rest",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_19",
+    "bc_check_id": "BC_AWS_S3_14",
+    "check_name": "Ensure all data stored in the S3 bucket is securely encrypted at rest",
+    "check_result": {
+     "result": "PASSED",
+     "entity": {
+      "aws_s3_bucket": {
+       "backups": {
+        "__end_line__": 138,
+        "__start_line__": 136,
+        "bucket": [
+         "insecure-backups-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.backups",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "server_side_encryption_configuration/rule/apply_server_side_encryption_by_default/sse_algorithm",
+      "resource_type",
+      "rule/apply_server_side_encryption_by_default/sse_algorithm"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     136,
+     138
+    ],
+    "resource": "aws_s3_bucket.backups",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-14-data-encrypted-at-rest",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_40",
+    "bc_check_id": "BC_AWS_IAM_73",
+    "check_name": "Ensure AWS IAM policy does not allow full IAM privileges",
+    "check_result": {
+     "result": "PASSED",
+     "entity": {
+      "aws_iam_user_policy": {
+       "deployer_s3": {
+        "__end_line__": 235,
+        "__start_line__": 221,
+        "name": [
+         "s3-everything"
+        ],
+        "policy": [
+         {
+          "Version": "2012-10-17",
+          "Statement": [
+           {
+            "Effect": "Allow",
+            "Action": [
+             "s3:*",
+             "ec2:DescribeInstances"
+            ],
+            "Resource": "*"
+           }
+          ]
+         }
+        ],
+        "user": [
+         "insecure-deployer"
+        ],
+        "__address__": "aws_iam_user_policy.deployer_s3",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "policy/Statement[?(@/Effect == Allow)]/Action[*]",
+      "inline_policy/Statement[?(@/Effect == Allow)]/Action[*]",
+      "statement[?(@/effect == Allow)]/actions[*]"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     221,
+     235
+    ],
+    "resource": "aws_iam_user_policy.deployer_s3",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-2-40",
+    "details": [],
+    "check_len": null
+   }
+  ],
+  "failed_checks": [
+   {
+    "check_id": "CKV_AWS_130",
+    "bc_check_id": "BC_AWS_NETWORKING_53",
+    "check_name": "Ensure VPC subnets do not assign public IP by default",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "map_public_ip_on_launch"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     46,
+     50
+    ],
+    "resource": "aws_subnet.public",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.SubnetPublicIP",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/ensure-vpc-subnets-do-not-assign-public-ip-by-default",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_23",
+    "bc_check_id": "BC_AWS_NETWORKING_31",
+    "check_name": "Ensure every security group and rule has a description",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "description",
+      "egress/[0]"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     53,
+     82
+    ],
+    "resource": "aws_security_group.open_admin",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.SecurityGroupRuleDescription",
+    "fixed_definition": null,
+    "entity_tags": {
+     "Name": "open-admin"
+    },
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/networking-31",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_382",
+    "bc_check_id": "BC_AWS_IAM_93",
+    "check_name": "Ensure no security groups allow egress from 0.0.0.0:0 to port -1",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "egress/[0]/from_port",
+      "egress/[0]/to_port",
+      "egress/[0]/cidr_blocks",
+      "egress/[0]/ipv6_cidr_blocks"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     53,
+     82
+    ],
+    "resource": "aws_security_group.open_admin",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.SecurityGroupUnrestrictedEgressAny",
+    "fixed_definition": null,
+    "entity_tags": {
+     "Name": "open-admin"
+    },
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/bc-aws-382",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_24",
+    "bc_check_id": "BC_AWS_NETWORKING_1",
+    "check_name": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 22",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "ingress/[0]/from_port",
+      "ingress/[0]/to_port",
+      "ingress/[0]/cidr_blocks",
+      "ingress/[0]/ipv6_cidr_blocks"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     53,
+     82
+    ],
+    "resource": "aws_security_group.open_admin",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.SecurityGroupUnrestrictedIngress22",
+    "fixed_definition": null,
+    "entity_tags": {
+     "Name": "open-admin"
+    },
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/networking-1-port-security",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_25",
+    "bc_check_id": "BC_AWS_NETWORKING_2",
+    "check_name": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 3389",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "ingress/[1]/from_port",
+      "ingress/[1]/to_port",
+      "ingress/[1]/cidr_blocks",
+      "ingress/[1]/ipv6_cidr_blocks"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     53,
+     82
+    ],
+    "resource": "aws_security_group.open_admin",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.SecurityGroupUnrestrictedIngress3389",
+    "fixed_definition": null,
+    "entity_tags": {
+     "Name": "open-admin"
+    },
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/networking-2",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_23",
+    "bc_check_id": "BC_AWS_NETWORKING_31",
+    "check_name": "Ensure every security group and rule has a description",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": []
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     85,
+     92
+    ],
+    "resource": "aws_security_group_rule.all_traffic",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.SecurityGroupRuleDescription",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/networking-31",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_24",
+    "bc_check_id": "BC_AWS_NETWORKING_1",
+    "check_name": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 22",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "from_port",
+      "to_port",
+      "cidr_blocks",
+      "ipv6_cidr_blocks"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     85,
+     92
+    ],
+    "resource": "aws_security_group_rule.all_traffic",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.SecurityGroupUnrestrictedIngress22",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/networking-1-port-security",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_25",
+    "bc_check_id": "BC_AWS_NETWORKING_2",
+    "check_name": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 3389",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "from_port",
+      "to_port",
+      "cidr_blocks",
+      "ipv6_cidr_blocks"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     85,
+     92
+    ],
+    "resource": "aws_security_group_rule.all_traffic",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.SecurityGroupUnrestrictedIngress3389",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/networking-2",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_260",
+    "bc_check_id": "BC_AWS_NETWORKING_67",
+    "check_name": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 80",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "from_port",
+      "to_port",
+      "cidr_blocks",
+      "ipv6_cidr_blocks"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     85,
+     92
+    ],
+    "resource": "aws_security_group_rule.all_traffic",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.SecurityGroupUnrestrictedIngress80",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/ensure-aws-security-groups-do-not-allow-ingress-from-00000-to-port-80",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_379",
+    "bc_check_id": "BC_AWS_NETWORKING_101",
+    "check_name": "Ensure AWS S3 bucket is configured with secure data transport policy",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": []
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     110,
+     115
+    ],
+    "resource": "aws_s3_bucket_acl.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.S3SecureDataTransport",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/bc-aws-379",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_70",
+    "bc_check_id": "BC_AWS_S3_23",
+    "check_name": "Ensure S3 bucket does not allow an action with any Principal",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "policy"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     118,
+     133
+    ],
+    "resource": "aws_s3_bucket_policy.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.S3AllowsAnyPrincipal",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/bc-aws-s3-23",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_53",
+    "bc_check_id": "BC_AWS_S3_19",
+    "check_name": "Ensure S3 bucket has block public ACLS enabled",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "block_public_acls"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     140,
+     146
+    ],
+    "resource": "aws_s3_bucket_public_access_block.backups",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.S3BlockPublicACLs",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/bc-aws-s3-19",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_54",
+    "bc_check_id": "BC_AWS_S3_20",
+    "check_name": "Ensure S3 bucket has block public policy enabled",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "block_public_policy"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     140,
+     146
+    ],
+    "resource": "aws_s3_bucket_public_access_block.backups",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.S3BlockPublicPolicy",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/bc-aws-s3-20",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_55",
+    "bc_check_id": "BC_AWS_S3_21",
+    "check_name": "Ensure S3 bucket has ignore public ACLs enabled",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "ignore_public_acls"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     140,
+     146
+    ],
+    "resource": "aws_s3_bucket_public_access_block.backups",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.S3IgnorePublicACLs",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/bc-aws-s3-21",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_56",
+    "bc_check_id": "BC_AWS_S3_22",
+    "check_name": "Ensure S3 bucket has 'restrict_public_buckets' enabled",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "restrict_public_buckets"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     140,
+     146
+    ],
+    "resource": "aws_s3_bucket_public_access_block.backups",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.S3RestrictPublicBuckets",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/bc-aws-s3-22",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_3",
+    "bc_check_id": "BC_AWS_GENERAL_3",
+    "check_name": "Ensure all data stored in the EBS is securely encrypted",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "encrypted"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     149,
+     153
+    ],
+    "resource": "aws_ebs_volume.scratch",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.EBSEncryption",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/general-3-encrypt-ebs-volume",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_189",
+    "bc_check_id": "BC_AWS_GENERAL_109",
+    "check_name": "Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK)",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "kms_key_id"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     149,
+     153
+    ],
+    "resource": "aws_ebs_volume.scratch",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.EBSVolumeEncryptedWithCMK",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/bc-aws-general-109",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_126",
+    "bc_check_id": "BC_AWS_LOGGING_26",
+    "check_name": "Ensure that detailed monitoring is enabled for EC2 instances",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "monitoring"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     158,
+     169
+    ],
+    "resource": "aws_instance.web",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.EC2DetailedMonitoringEnabled",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-logging-policies/ensure-that-detailed-monitoring-is-enabled-for-ec2-instances",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_135",
+    "bc_check_id": "BC_AWS_GENERAL_68",
+    "check_name": "Ensure that EC2 is EBS optimized",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "ebs_optimized"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     158,
+     169
+    ],
+    "resource": "aws_instance.web",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.EC2EBSOptimized",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-ec2-is-ebs-optimized",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_88",
+    "bc_check_id": "BC_AWS_PUBLIC_12",
+    "check_name": "EC2 instance should not have public IP.",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "associate_public_ip_address"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     158,
+     169
+    ],
+    "resource": "aws_instance.web",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.EC2PublicIP",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/public-policies/public-12",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_79",
+    "bc_check_id": "BC_AWS_GENERAL_31",
+    "check_name": "Ensure Instance Metadata Service Version 1 is not enabled",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "metadata_options/[0]/http_tokens"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     158,
+     169
+    ],
+    "resource": "aws_instance.web",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IMDSv1Disabled",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/bc-aws-general-31",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_8",
+    "bc_check_id": "BC_AWS_GENERAL_13",
+    "check_name": "Ensure all data stored in the Launch configuration or instance Elastic Blocks Store is securely encrypted",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "root_block_device",
+      "ebs_block_device"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     158,
+     169
+    ],
+    "resource": "aws_instance.web",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.LaunchConfigurationEBSEncryption",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/general-13",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_62",
+    "bc_check_id": "BC_AWS_IAM_47",
+    "check_name": "Ensure IAM policies that allow full \"*-*\" administrative privileges are not created",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "policy",
+      "inline_policy"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     173,
+     187
+    ],
+    "resource": "aws_iam_policy.god_mode",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMAdminPolicyDocument",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-iam-45",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_287",
+    "bc_check_id": "BC_AWS_IAM_82",
+    "check_name": "Ensure IAM policies does not allow credentials exposure",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "policy/Statement/[0]/Action"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     173,
+     187
+    ],
+    "resource": "aws_iam_policy.god_mode",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMCredentialsExposure",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-287",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_288",
+    "bc_check_id": "BC_AWS_IAM_83",
+    "check_name": "Ensure IAM policies does not allow data exfiltration",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "policy/Statement/[0]/Action"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     173,
+     187
+    ],
+    "resource": "aws_iam_policy.god_mode",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMDataExfiltration",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-288",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_289",
+    "bc_check_id": "BC_AWS_IAM_84",
+    "check_name": "Ensure IAM policies does not allow permissions management / resource exposure without constraints",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "policy/Statement/[0]/Action"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     173,
+     187
+    ],
+    "resource": "aws_iam_policy.god_mode",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMPermissionsManagement",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-289",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_286",
+    "bc_check_id": "BC_AWS_IAM_81",
+    "check_name": "Ensure IAM policies does not allow privilege escalation",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "policy/Statement/[0]/Action"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     173,
+     187
+    ],
+    "resource": "aws_iam_policy.god_mode",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMPrivilegeEscalation",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-286",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_63",
+    "bc_check_id": "BC_AWS_IAM_48",
+    "check_name": "Ensure no IAM policies documents allow \"*\" as a statement's actions",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "policy",
+      "inline_policy"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     173,
+     187
+    ],
+    "resource": "aws_iam_policy.god_mode",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMStarActionPolicyDocument",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/iam-48",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_355",
+    "bc_check_id": "BC_AWS_IAM_88",
+    "check_name": "Ensure no IAM policies documents allow \"*\" as a statement's resource for restrictable actions",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "policy/Statement/[0]/Action"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     173,
+     187
+    ],
+    "resource": "aws_iam_policy.god_mode",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMStarResourcePolicyDocument",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-355",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_290",
+    "bc_check_id": "BC_AWS_IAM_85",
+    "check_name": "Ensure IAM policies does not allow write access without constraints",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "policy/Statement/[0]/Action"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     173,
+     187
+    ],
+    "resource": "aws_iam_policy.god_mode",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMWriteAccess",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-290",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_60",
+    "bc_check_id": "BC_AWS_IAM_44",
+    "check_name": "Ensure IAM role allows only specific services or principals to assume it",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "assume_role_policy"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     190,
+     203
+    ],
+    "resource": "aws_iam_role.ci",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMRoleAllowsPublicAssume",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-iam-44",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_274",
+    "bc_check_id": "BC_AWS_IAM_78",
+    "check_name": "Disallow IAM roles, users, and groups from using the AWS AdministratorAccess policy",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "policy_arn"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     206,
+     209
+    ],
+    "resource": "aws_iam_role_policy_attachment.ci_admin",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMManagedAdminPolicy",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-274",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_273",
+    "bc_check_id": "BC_AWS_IAM_77",
+    "check_name": "Ensure access is controlled through SSO and not AWS IAM defined users",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": []
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     217,
+     219
+    ],
+    "resource": "aws_iam_user.deployer",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMUserNotUsedForAccess",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-273",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_288",
+    "bc_check_id": "BC_AWS_IAM_83",
+    "check_name": "Ensure IAM policies does not allow data exfiltration",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "policy/Statement/[0]/Action"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     221,
+     235
+    ],
+    "resource": "aws_iam_user_policy.deployer_s3",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMDataExfiltration",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-288",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_289",
+    "bc_check_id": "BC_AWS_IAM_84",
+    "check_name": "Ensure IAM policies does not allow permissions management / resource exposure without constraints",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "policy/Statement/[0]/Action"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     221,
+     235
+    ],
+    "resource": "aws_iam_user_policy.deployer_s3",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMPermissionsManagement",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-289",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_40",
+    "bc_check_id": "BC_AWS_IAM_16",
+    "check_name": "Ensure IAM policies are attached only to groups or roles (Reducing access management complexity may in-turn reduce opportunity for a principal to inadvertently receive or retain excessive privileges.)",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "user"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     221,
+     235
+    ],
+    "resource": "aws_iam_user_policy.deployer_s3",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMPolicyAttachedToGroupOrRoles",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/iam-16-iam-policy-privileges-1",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_355",
+    "bc_check_id": "BC_AWS_IAM_88",
+    "check_name": "Ensure no IAM policies documents allow \"*\" as a statement's resource for restrictable actions",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "policy/Statement/[0]/Action"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     221,
+     235
+    ],
+    "resource": "aws_iam_user_policy.deployer_s3",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMStarResourcePolicyDocument",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-355",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_290",
+    "bc_check_id": "BC_AWS_IAM_85",
+    "check_name": "Ensure IAM policies does not allow write access without constraints",
+    "check_result": {
+     "result": "FAILED",
+     "evaluated_keys": [
+      "policy/Statement/[0]/Action"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     221,
+     235
+    ],
+    "resource": "aws_iam_user_policy.deployer_s3",
+    "evaluations": null,
+    "check_class": "checkov.terraform.checks.resource.aws.IAMWriteAccess",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-290",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_65",
+    "bc_check_id": "BC_AWS_GENERAL_187",
+    "check_name": "Ensure access control lists for S3 buckets are disabled",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_s3_bucket_ownership_controls": {
+       "public_assets": {
+        "__end_line__": 107,
+        "__start_line__": 101,
+        "bucket": [
+         "aws_s3_bucket.public_assets.id"
+        ],
+        "rule": [
+         {
+          "object_ownership": [
+           "ObjectWriter"
+          ]
+         }
+        ],
+        "__address__": "aws_s3_bucket_ownership_controls.public_assets",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "rule/object_ownership"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     101,
+     107
+    ],
+    "resource": "aws_s3_bucket_ownership_controls.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/bc-aws-general-112",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_41",
+    "bc_check_id": "BC_AWS_IAM_69",
+    "check_name": "Ensure an IAM role is attached to EC2 instance",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_instance": {
+       "web": {
+        "__end_line__": 169,
+        "__start_line__": 158,
+        "ami": [
+         "ami-00000000000000000"
+        ],
+        "associate_public_ip_address": [
+         true
+        ],
+        "instance_type": [
+         "m5.4xlarge"
+        ],
+        "root_block_device": [
+         {
+          "encrypted": [
+           false
+          ],
+          "volume_size": [
+           100
+          ]
+         }
+        ],
+        "subnet_id": [
+         "aws_subnet.public.id"
+        ],
+        "vpc_security_group_ids": [
+         [
+          "aws_security_group.open_admin.id"
+         ]
+        ],
+        "__address__": "aws_instance.web",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "iam_instance_profile"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     158,
+     169
+    ],
+    "resource": "aws_instance.web",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/ensure-an-iam-role-is-attached-to-ec2-instance",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_62",
+    "bc_check_id": "BC_AWS_LOGGING_36",
+    "check_name": "Ensure S3 buckets should have event notifications enabled",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_s3_bucket": {
+       "public_assets": {
+        "__end_line__": 99,
+        "__start_line__": 97,
+        "bucket": [
+         "insecure-public-assets-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.public_assets",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "resource_type"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     97,
+     99
+    ],
+    "resource": "aws_s3_bucket.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-logging-policies/bc-aws-2-62",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_62",
+    "bc_check_id": "BC_AWS_LOGGING_36",
+    "check_name": "Ensure S3 buckets should have event notifications enabled",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_s3_bucket": {
+       "backups": {
+        "__end_line__": 138,
+        "__start_line__": 136,
+        "bucket": [
+         "insecure-backups-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.backups",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "resource_type"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     136,
+     138
+    ],
+    "resource": "aws_s3_bucket.backups",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-logging-policies/bc-aws-2-62",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_18",
+    "bc_check_id": "BC_AWS_S3_13",
+    "check_name": "Ensure the S3 bucket has access logging enabled",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_s3_bucket": {
+       "public_assets": {
+        "__end_line__": 99,
+        "__start_line__": 97,
+        "bucket": [
+         "insecure-public-assets-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.public_assets",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "resource_type",
+      "logging"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     97,
+     99
+    ],
+    "resource": "aws_s3_bucket.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-13-enable-logging",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_18",
+    "bc_check_id": "BC_AWS_S3_13",
+    "check_name": "Ensure the S3 bucket has access logging enabled",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_s3_bucket": {
+       "backups": {
+        "__end_line__": 138,
+        "__start_line__": 136,
+        "bucket": [
+         "insecure-backups-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.backups",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "resource_type",
+      "logging"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     136,
+     138
+    ],
+    "resource": "aws_s3_bucket.backups",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-13-enable-logging",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_21",
+    "bc_check_id": "BC_AWS_S3_16",
+    "check_name": "Ensure all data stored in the S3 bucket have versioning enabled",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_s3_bucket": {
+       "public_assets": {
+        "__end_line__": 99,
+        "__start_line__": 97,
+        "bucket": [
+         "insecure-public-assets-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.public_assets",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "versioning/enabled",
+      "versioning_configuration/status",
+      "resource_type"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     97,
+     99
+    ],
+    "resource": "aws_s3_bucket.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-16-enable-versioning",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_21",
+    "bc_check_id": "BC_AWS_S3_16",
+    "check_name": "Ensure all data stored in the S3 bucket have versioning enabled",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_s3_bucket": {
+       "backups": {
+        "__end_line__": 138,
+        "__start_line__": 136,
+        "bucket": [
+         "insecure-backups-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.backups",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "versioning/enabled",
+      "versioning_configuration/status",
+      "resource_type"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     136,
+     138
+    ],
+    "resource": "aws_s3_bucket.backups",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-16-enable-versioning",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_11",
+    "bc_check_id": "BC_AWS_LOGGING_9",
+    "check_name": "Ensure VPC flow logging is enabled in all VPCs",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_vpc": {
+       "legacy": {
+        "__end_line__": 44,
+        "__start_line__": 42,
+        "cidr_block": [
+         "10.99.0.0/16"
+        ],
+        "__address__": "aws_vpc.legacy",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "networking",
+      "resource_type"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     42,
+     44
+    ],
+    "resource": "aws_vpc.legacy",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-logging-policies/logging-9-enable-vpc-flow-logging",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_12",
+    "bc_check_id": "BC_AWS_NETWORKING_4",
+    "check_name": "Ensure the default security group of every VPC restricts all traffic",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_vpc": {
+       "legacy": {
+        "__end_line__": 44,
+        "__start_line__": 42,
+        "cidr_block": [
+         "10.99.0.0/16"
+        ],
+        "__address__": "aws_vpc.legacy",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "egress/cidr_blocks",
+      "egress/protocol",
+      "ingress/self",
+      "ingress/protocol",
+      "egress/from_port",
+      "egress/to_port",
+      "resource_type",
+      "ingress/from_port",
+      "ingress/to_port"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     42,
+     44
+    ],
+    "resource": "aws_vpc.legacy",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/networking-4",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_6",
+    "bc_check_id": "BC_AWS_NETWORKING_52",
+    "check_name": "Ensure that S3 bucket has a Public Access block",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_s3_bucket": {
+       "backups": {
+        "__end_line__": 138,
+        "__start_line__": 136,
+        "bucket": [
+         "insecure-backups-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.backups",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "block_public_policy",
+      "resource_type",
+      "block_public_acls"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     136,
+     138
+    ],
+    "resource": "aws_s3_bucket.backups",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/s3-bucket-should-have-public-access-blocks-defaults-to-false-if-the-public-access-block-is-not-attached",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_6",
+    "bc_check_id": "BC_AWS_NETWORKING_52",
+    "check_name": "Ensure that S3 bucket has a Public Access block",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_s3_bucket": {
+       "public_assets": {
+        "__end_line__": 99,
+        "__start_line__": 97,
+        "bucket": [
+         "insecure-public-assets-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.public_assets",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "block_public_policy",
+      "resource_type",
+      "block_public_acls"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     97,
+     99
+    ],
+    "resource": "aws_s3_bucket.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/s3-bucket-should-have-public-access-blocks-defaults-to-false-if-the-public-access-block-is-not-attached",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_145",
+    "bc_check_id": "BC_AWS_GENERAL_56",
+    "check_name": "Ensure that S3 buckets are encrypted with KMS by default",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_s3_bucket": {
+       "public_assets": {
+        "__end_line__": 99,
+        "__start_line__": 97,
+        "bucket": [
+         "insecure-public-assets-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.public_assets",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "server_side_encryption_configuration/rule/apply_server_side_encryption_by_default/sse_algorithm",
+      "resource_type",
+      "rule/apply_server_side_encryption_by_default/sse_algorithm"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     97,
+     99
+    ],
+    "resource": "aws_s3_bucket.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-s3-buckets-are-encrypted-with-kms-by-default",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_145",
+    "bc_check_id": "BC_AWS_GENERAL_56",
+    "check_name": "Ensure that S3 buckets are encrypted with KMS by default",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_s3_bucket": {
+       "backups": {
+        "__end_line__": 138,
+        "__start_line__": 136,
+        "bucket": [
+         "insecure-backups-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.backups",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "server_side_encryption_configuration/rule/apply_server_side_encryption_by_default/sse_algorithm",
+      "resource_type",
+      "rule/apply_server_side_encryption_by_default/sse_algorithm"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     136,
+     138
+    ],
+    "resource": "aws_s3_bucket.backups",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-s3-buckets-are-encrypted-with-kms-by-default",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_20",
+    "bc_check_id": "BC_AWS_S3_1",
+    "check_name": "S3 Bucket has an ACL defined which allows public READ access.",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_s3_bucket": {
+       "public_assets": {
+        "__end_line__": 99,
+        "__start_line__": 97,
+        "bucket": [
+         "insecure-public-assets-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.public_assets",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "access_control_policy/grant/*/grantee/uri",
+      "access_control_policy",
+      "access_control_policy/grant",
+      "acl",
+      "resource_type"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     97,
+     99
+    ],
+    "resource": "aws_s3_bucket.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-1-acl-read-permissions-everyone",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_144",
+    "bc_check_id": "BC_AWS_GENERAL_72",
+    "check_name": "Ensure that S3 bucket has cross-region replication enabled",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_s3_bucket": {
+       "public_assets": {
+        "__end_line__": 99,
+        "__start_line__": 97,
+        "bucket": [
+         "insecure-public-assets-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.public_assets",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "rule/*/status",
+      "replication_configuration/rules/*/status",
+      "resource_type"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     97,
+     99
+    ],
+    "resource": "aws_s3_bucket.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-s3-bucket-has-cross-region-replication-enabled",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV_AWS_144",
+    "bc_check_id": "BC_AWS_GENERAL_72",
+    "check_name": "Ensure that S3 bucket has cross-region replication enabled",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_s3_bucket": {
+       "backups": {
+        "__end_line__": 138,
+        "__start_line__": 136,
+        "bucket": [
+         "insecure-backups-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.backups",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "rule/*/status",
+      "replication_configuration/rules/*/status",
+      "resource_type"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     136,
+     138
+    ],
+    "resource": "aws_s3_bucket.backups",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-s3-bucket-has-cross-region-replication-enabled",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_61",
+    "bc_check_id": "BC_AWS_LOGGING_35",
+    "check_name": "Ensure that an S3 bucket has a lifecycle configuration",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_s3_bucket": {
+       "public_assets": {
+        "__end_line__": 99,
+        "__start_line__": 97,
+        "bucket": [
+         "insecure-public-assets-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.public_assets",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "resource_type",
+      "lifecycle_rule"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     97,
+     99
+    ],
+    "resource": "aws_s3_bucket.public_assets",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-logging-policies/bc-aws-2-61",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_61",
+    "bc_check_id": "BC_AWS_LOGGING_35",
+    "check_name": "Ensure that an S3 bucket has a lifecycle configuration",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_s3_bucket": {
+       "backups": {
+        "__end_line__": 138,
+        "__start_line__": 136,
+        "bucket": [
+         "insecure-backups-demo-000000000000"
+        ],
+        "__address__": "aws_s3_bucket.backups",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "resource_type",
+      "lifecycle_rule"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     136,
+     138
+    ],
+    "resource": "aws_s3_bucket.backups",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-logging-policies/bc-aws-2-61",
+    "details": [],
+    "check_len": null
+   },
+   {
+    "check_id": "CKV2_AWS_40",
+    "bc_check_id": "BC_AWS_IAM_73",
+    "check_name": "Ensure AWS IAM policy does not allow full IAM privileges",
+    "check_result": {
+     "result": "FAILED",
+     "entity": {
+      "aws_iam_policy": {
+       "god_mode": {
+        "__end_line__": 187,
+        "__start_line__": 173,
+        "description": [
+         "Allows every action on every resource"
+        ],
+        "name": [
+         "insecure-god-mode"
+        ],
+        "policy": [
+         {
+          "Version": "2012-10-17",
+          "Statement": [
+           {
+            "Effect": "Allow",
+            "Action": "*",
+            "Resource": "*"
+           }
+          ]
+         }
+        ],
+        "__address__": "aws_iam_policy.god_mode",
+        "__provider_address__": "aws.default"
+       }
+      }
+     },
+     "evaluated_keys": [
+      "policy/Statement[?(@/Effect == Allow)]/Action[*]",
+      "inline_policy/Statement[?(@/Effect == Allow)]/Action[*]",
+      "statement[?(@/effect == Allow)]/actions[*]"
+     ]
+    },
+    "code_block": null,
+    "file_path": "\\main.tf",
+    "repo_file_path": "/terraform/environments/insecure/main.tf",
+    "file_line_range": [
+     173,
+     187
+    ],
+    "resource": "aws_iam_policy.god_mode",
+    "evaluations": null,
+    "check_class": "checkov.common.graph.checks_infra.base_check",
+    "fixed_definition": null,
+    "entity_tags": null,
+    "caller_file_line_range": null,
+    "resource_address": null,
+    "severity": null,
+    "bc_category": null,
+    "benchmarks": null,
+    "description": null,
+    "short_description": null,
+    "vulnerability_details": null,
+    "connected_node": null,
+    "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-2-40",
+    "details": [],
+    "check_len": null
+   }
+  ],
+  "skipped_checks": [],
+  "parsing_errors": []
+ },
+ "summary": {
+  "passed": 29,
+  "failed": 58,
+  "skipped": 0,
+  "parsing_errors": 0,
+  "resource_count": 18,
+  "checkov_version": "3.4.11"
+ },
+ "url": "Add an api key '--bc-api-key <api-key>' to see more detailed insights via https://bridgecrew.cloud"
+}

@@ -1,0 +1,10 @@
+# Security scanning
+checkov==3.4.11
+
+# Dashboard
+streamlit==1.67.0
+pandas==3.1.1
+plotly==7.2.0
+
+# Tests
+pytest==9.1.1

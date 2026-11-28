@@ -1,0 +1,576 @@
+[
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.network_ssh_test",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.region_test",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.ec2_instance_type_test",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.iam_test",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.ec2_instance_type",
+  "successes": 1,
+  "failures": [
+   {
+    "msg": "[POL-006] aws_instance.web: instance type 'm5.4xlarge' is not approved; approved types: [\"t3.micro\", \"t3.small\", \"t3.medium\", \"t3a.micro\", \"t3a.small\", \"t4g.micro\", \"t4g.small\"]",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-006",
+     "policy_title": "Approved EC2 instance types only",
+     "query": "data.terraform.ec2_instance_type.deny",
+     "remediation": "Change instance_type to an approved type, or request approval and add the type to policies/opa/data/policy_config.json.",
+     "resource": "aws_instance.web",
+     "severity": "MEDIUM"
+    }
+   }
+  ]
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.tags",
+  "successes": 0,
+  "failures": [
+   {
+    "msg": "[POL-005] aws_ebs_volume.scratch: missing mandatory tags: Project, Environment, Owner, CostCenter, ManagedBy",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-005",
+     "policy_title": "Mandatory resource tags",
+     "query": "data.terraform.tags.deny",
+     "remediation": "Add the missing tags to the resource, or define them once in the AWS provider default_tags block.",
+     "resource": "aws_ebs_volume.scratch",
+     "severity": "MEDIUM"
+    }
+   },
+   {
+    "msg": "[POL-005] aws_iam_policy.god_mode: missing mandatory tags: Project, Environment, Owner, CostCenter, ManagedBy",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-005",
+     "policy_title": "Mandatory resource tags",
+     "query": "data.terraform.tags.deny",
+     "remediation": "Add the missing tags to the resource, or define them once in the AWS provider default_tags block.",
+     "resource": "aws_iam_policy.god_mode",
+     "severity": "MEDIUM"
+    }
+   },
+   {
+    "msg": "[POL-005] aws_iam_role.ci: missing mandatory tags: Project, Environment, Owner, CostCenter, ManagedBy",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-005",
+     "policy_title": "Mandatory resource tags",
+     "query": "data.terraform.tags.deny",
+     "remediation": "Add the missing tags to the resource, or define them once in the AWS provider default_tags block.",
+     "resource": "aws_iam_role.ci",
+     "severity": "MEDIUM"
+    }
+   },
+   {
+    "msg": "[POL-005] aws_iam_user.deployer: missing mandatory tags: Project, Environment, Owner, CostCenter, ManagedBy",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-005",
+     "policy_title": "Mandatory resource tags",
+     "query": "data.terraform.tags.deny",
+     "remediation": "Add the missing tags to the resource, or define them once in the AWS provider default_tags block.",
+     "resource": "aws_iam_user.deployer",
+     "severity": "MEDIUM"
+    }
+   },
+   {
+    "msg": "[POL-005] aws_instance.web: missing mandatory tags: Project, Environment, Owner, CostCenter, ManagedBy",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-005",
+     "policy_title": "Mandatory resource tags",
+     "query": "data.terraform.tags.deny",
+     "remediation": "Add the missing tags to the resource, or define them once in the AWS provider default_tags block.",
+     "resource": "aws_instance.web",
+     "severity": "MEDIUM"
+    }
+   },
+   {
+    "msg": "[POL-005] aws_s3_bucket.backups: missing mandatory tags: Project, Environment, Owner, CostCenter, ManagedBy",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-005",
+     "policy_title": "Mandatory resource tags",
+     "query": "data.terraform.tags.deny",
+     "remediation": "Add the missing tags to the resource, or define them once in the AWS provider default_tags block.",
+     "resource": "aws_s3_bucket.backups",
+     "severity": "MEDIUM"
+    }
+   },
+   {
+    "msg": "[POL-005] aws_s3_bucket.public_assets: missing mandatory tags: Project, Environment, Owner, CostCenter, ManagedBy",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-005",
+     "policy_title": "Mandatory resource tags",
+     "query": "data.terraform.tags.deny",
+     "remediation": "Add the missing tags to the resource, or define them once in the AWS provider default_tags block.",
+     "resource": "aws_s3_bucket.public_assets",
+     "severity": "MEDIUM"
+    }
+   },
+   {
+    "msg": "[POL-005] aws_security_group.open_admin: missing mandatory tags: Project, Environment, Owner, CostCenter, ManagedBy",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-005",
+     "policy_title": "Mandatory resource tags",
+     "query": "data.terraform.tags.deny",
+     "remediation": "Add the missing tags to the resource, or define them once in the AWS provider default_tags block.",
+     "resource": "aws_security_group.open_admin",
+     "severity": "MEDIUM"
+    }
+   },
+   {
+    "msg": "[POL-005] aws_subnet.public: missing mandatory tags: Project, Environment, Owner, CostCenter, ManagedBy",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-005",
+     "policy_title": "Mandatory resource tags",
+     "query": "data.terraform.tags.deny",
+     "remediation": "Add the missing tags to the resource, or define them once in the AWS provider default_tags block.",
+     "resource": "aws_subnet.public",
+     "severity": "MEDIUM"
+    }
+   },
+   {
+    "msg": "[POL-005] aws_vpc.legacy: missing mandatory tags: Project, Environment, Owner, CostCenter, ManagedBy",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-005",
+     "policy_title": "Mandatory resource tags",
+     "query": "data.terraform.tags.deny",
+     "remediation": "Add the missing tags to the resource, or define them once in the AWS provider default_tags block.",
+     "resource": "aws_vpc.legacy",
+     "severity": "MEDIUM"
+    }
+   }
+  ]
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.tags_test",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.iam",
+  "successes": 3,
+  "failures": [
+   {
+    "msg": "[POL-007] aws_iam_policy.god_mode: policy allows Action \"*\" (every action in every AWS service)",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-007",
+     "policy_title": "Block excessive IAM permissions",
+     "query": "data.terraform.iam.deny",
+     "remediation": "List the specific actions the workload needs and scope Resource to specific ARNs; replace AdministratorAccess/PowerUserAccess with a least-privilege customer-managed policy; restrict trust policy principals to specific services or accounts.",
+     "resource": "aws_iam_policy.god_mode",
+     "severity": "CRITICAL"
+    }
+   },
+   {
+    "msg": "[POL-007] aws_iam_role.ci: trust policy lets any AWS principal (\"*\") assume this role",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-007",
+     "policy_title": "Block excessive IAM permissions",
+     "query": "data.terraform.iam.deny",
+     "remediation": "List the specific actions the workload needs and scope Resource to specific ARNs; replace AdministratorAccess/PowerUserAccess with a least-privilege customer-managed policy; restrict trust policy principals to specific services or accounts.",
+     "resource": "aws_iam_role.ci",
+     "severity": "CRITICAL"
+    }
+   },
+   {
+    "msg": "[POL-007] aws_iam_role_policy_attachment.ci_admin: attaches the administrator-level managed policy arn:aws:iam::aws:policy/AdministratorAccess",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-007",
+     "policy_title": "Block excessive IAM permissions",
+     "query": "data.terraform.iam.deny",
+     "remediation": "List the specific actions the workload needs and scope Resource to specific ARNs; replace AdministratorAccess/PowerUserAccess with a least-privilege customer-managed policy; restrict trust policy principals to specific services or accounts.",
+     "resource": "aws_iam_role_policy_attachment.ci_admin",
+     "severity": "CRITICAL"
+    }
+   },
+   {
+    "msg": "[POL-007] aws_iam_user_policy.deployer_s3: policy allows every 's3:*' action on Resource \"*\"",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-007",
+     "policy_title": "Block excessive IAM permissions",
+     "query": "data.terraform.iam.deny",
+     "remediation": "List the specific actions the workload needs and scope Resource to specific ARNs; replace AdministratorAccess/PowerUserAccess with a least-privilege customer-managed policy; restrict trust policy principals to specific services or accounts.",
+     "resource": "aws_iam_user_policy.deployer_s3",
+     "severity": "CRITICAL"
+    }
+   }
+  ]
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.storage_encryption_test",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.storage_encryption",
+  "successes": 3,
+  "failures": [
+   {
+    "msg": "[POL-002] aws_ebs_volume.scratch: EBS volume is not encrypted (encrypted must be true)",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-002",
+     "policy_title": "Enforce storage encryption",
+     "query": "data.terraform.storage_encryption.deny",
+     "remediation": "Add aws_s3_bucket_server_side_encryption_configuration (aws:kms preferred) for each bucket; set encrypted = true on EBS volumes and root_block_device/ebs_block_device; set storage_encrypted = true on RDS and encrypted = true on EFS.",
+     "resource": "aws_ebs_volume.scratch",
+     "severity": "HIGH"
+    }
+   },
+   {
+    "msg": "[POL-002] aws_instance.web: root_block_device is not encrypted (encrypted must be true)",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-002",
+     "policy_title": "Enforce storage encryption",
+     "query": "data.terraform.storage_encryption.deny",
+     "remediation": "Add aws_s3_bucket_server_side_encryption_configuration (aws:kms preferred) for each bucket; set encrypted = true on EBS volumes and root_block_device/ebs_block_device; set storage_encrypted = true on RDS and encrypted = true on EFS.",
+     "resource": "aws_instance.web",
+     "severity": "HIGH"
+    }
+   },
+   {
+    "msg": "[POL-002] aws_s3_bucket.backups: S3 bucket 'insecure-backups-demo-000000000000' has no aws_s3_bucket_server_side_encryption_configuration",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-002",
+     "policy_title": "Enforce storage encryption",
+     "query": "data.terraform.storage_encryption.deny",
+     "remediation": "Add aws_s3_bucket_server_side_encryption_configuration (aws:kms preferred) for each bucket; set encrypted = true on EBS volumes and root_block_device/ebs_block_device; set storage_encrypted = true on RDS and encrypted = true on EFS.",
+     "resource": "aws_s3_bucket.backups",
+     "severity": "HIGH"
+    }
+   },
+   {
+    "msg": "[POL-002] aws_s3_bucket.public_assets: S3 bucket 'insecure-public-assets-demo-000000000000' has no aws_s3_bucket_server_side_encryption_configuration",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-002",
+     "policy_title": "Enforce storage encryption",
+     "query": "data.terraform.storage_encryption.deny",
+     "remediation": "Add aws_s3_bucket_server_side_encryption_configuration (aws:kms preferred) for each bucket; set encrypted = true on EBS volumes and root_block_device/ebs_block_device; set storage_encrypted = true on RDS and encrypted = true on EFS.",
+     "resource": "aws_s3_bucket.public_assets",
+     "severity": "HIGH"
+    }
+   }
+  ]
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "tests.helpers",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.region",
+  "successes": 0,
+  "failures": [
+   {
+    "msg": "[POL-004] aws_ebs_volume.scratch: resource region 'eu-west-3' is not approved; approved regions: [\"ap-south-1\", \"us-east-1\"]",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-004",
+     "policy_title": "Approved AWS regions only",
+     "query": "data.terraform.region.deny",
+     "remediation": "Set the provider/resource region to one of the approved regions, or get the new region approved and add it to policies/opa/data/policy_config.json.",
+     "resource": "aws_ebs_volume.scratch",
+     "severity": "HIGH"
+    }
+   },
+   {
+    "msg": "[POL-004] aws_instance.web: resource region 'eu-west-3' is not approved; approved regions: [\"ap-south-1\", \"us-east-1\"]",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-004",
+     "policy_title": "Approved AWS regions only",
+     "query": "data.terraform.region.deny",
+     "remediation": "Set the provider/resource region to one of the approved regions, or get the new region approved and add it to policies/opa/data/policy_config.json.",
+     "resource": "aws_instance.web",
+     "severity": "HIGH"
+    }
+   },
+   {
+    "msg": "[POL-004] aws_s3_bucket.backups: resource region 'eu-west-3' is not approved; approved regions: [\"ap-south-1\", \"us-east-1\"]",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-004",
+     "policy_title": "Approved AWS regions only",
+     "query": "data.terraform.region.deny",
+     "remediation": "Set the provider/resource region to one of the approved regions, or get the new region approved and add it to policies/opa/data/policy_config.json.",
+     "resource": "aws_s3_bucket.backups",
+     "severity": "HIGH"
+    }
+   },
+   {
+    "msg": "[POL-004] aws_s3_bucket.public_assets: resource region 'eu-west-3' is not approved; approved regions: [\"ap-south-1\", \"us-east-1\"]",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-004",
+     "policy_title": "Approved AWS regions only",
+     "query": "data.terraform.region.deny",
+     "remediation": "Set the provider/resource region to one of the approved regions, or get the new region approved and add it to policies/opa/data/policy_config.json.",
+     "resource": "aws_s3_bucket.public_assets",
+     "severity": "HIGH"
+    }
+   },
+   {
+    "msg": "[POL-004] aws_s3_bucket_acl.public_assets: resource region 'eu-west-3' is not approved; approved regions: [\"ap-south-1\", \"us-east-1\"]",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-004",
+     "policy_title": "Approved AWS regions only",
+     "query": "data.terraform.region.deny",
+     "remediation": "Set the provider/resource region to one of the approved regions, or get the new region approved and add it to policies/opa/data/policy_config.json.",
+     "resource": "aws_s3_bucket_acl.public_assets",
+     "severity": "HIGH"
+    }
+   },
+   {
+    "msg": "[POL-004] aws_s3_bucket_ownership_controls.public_assets: resource region 'eu-west-3' is not approved; approved regions: [\"ap-south-1\", \"us-east-1\"]",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-004",
+     "policy_title": "Approved AWS regions only",
+     "query": "data.terraform.region.deny",
+     "remediation": "Set the provider/resource region to one of the approved regions, or get the new region approved and add it to policies/opa/data/policy_config.json.",
+     "resource": "aws_s3_bucket_ownership_controls.public_assets",
+     "severity": "HIGH"
+    }
+   },
+   {
+    "msg": "[POL-004] aws_s3_bucket_policy.public_assets: resource region 'eu-west-3' is not approved; approved regions: [\"ap-south-1\", \"us-east-1\"]",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-004",
+     "policy_title": "Approved AWS regions only",
+     "query": "data.terraform.region.deny",
+     "remediation": "Set the provider/resource region to one of the approved regions, or get the new region approved and add it to policies/opa/data/policy_config.json.",
+     "resource": "aws_s3_bucket_policy.public_assets",
+     "severity": "HIGH"
+    }
+   },
+   {
+    "msg": "[POL-004] aws_s3_bucket_public_access_block.backups: resource region 'eu-west-3' is not approved; approved regions: [\"ap-south-1\", \"us-east-1\"]",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-004",
+     "policy_title": "Approved AWS regions only",
+     "query": "data.terraform.region.deny",
+     "remediation": "Set the provider/resource region to one of the approved regions, or get the new region approved and add it to policies/opa/data/policy_config.json.",
+     "resource": "aws_s3_bucket_public_access_block.backups",
+     "severity": "HIGH"
+    }
+   },
+   {
+    "msg": "[POL-004] aws_security_group.open_admin: resource region 'eu-west-3' is not approved; approved regions: [\"ap-south-1\", \"us-east-1\"]",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-004",
+     "policy_title": "Approved AWS regions only",
+     "query": "data.terraform.region.deny",
+     "remediation": "Set the provider/resource region to one of the approved regions, or get the new region approved and add it to policies/opa/data/policy_config.json.",
+     "resource": "aws_security_group.open_admin",
+     "severity": "HIGH"
+    }
+   },
+   {
+    "msg": "[POL-004] aws_security_group_rule.all_traffic: resource region 'eu-west-3' is not approved; approved regions: [\"ap-south-1\", \"us-east-1\"]",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-004",
+     "policy_title": "Approved AWS regions only",
+     "query": "data.terraform.region.deny",
+     "remediation": "Set the provider/resource region to one of the approved regions, or get the new region approved and add it to policies/opa/data/policy_config.json.",
+     "resource": "aws_security_group_rule.all_traffic",
+     "severity": "HIGH"
+    }
+   },
+   {
+    "msg": "[POL-004] aws_subnet.public: resource region 'eu-west-3' is not approved; approved regions: [\"ap-south-1\", \"us-east-1\"]",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-004",
+     "policy_title": "Approved AWS regions only",
+     "query": "data.terraform.region.deny",
+     "remediation": "Set the provider/resource region to one of the approved regions, or get the new region approved and add it to policies/opa/data/policy_config.json.",
+     "resource": "aws_subnet.public",
+     "severity": "HIGH"
+    }
+   },
+   {
+    "msg": "[POL-004] aws_vpc.legacy: resource region 'eu-west-3' is not approved; approved regions: [\"ap-south-1\", \"us-east-1\"]",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-004",
+     "policy_title": "Approved AWS regions only",
+     "query": "data.terraform.region.deny",
+     "remediation": "Set the provider/resource region to one of the approved regions, or get the new region approved and add it to policies/opa/data/policy_config.json.",
+     "resource": "aws_vpc.legacy",
+     "severity": "HIGH"
+    }
+   },
+   {
+    "msg": "[POL-004] provider.aws: provider region 'eu-west-3' is not approved; approved regions: [\"ap-south-1\", \"us-east-1\"]",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-004",
+     "policy_title": "Approved AWS regions only",
+     "query": "data.terraform.region.deny",
+     "remediation": "Set the provider/resource region to one of the approved regions, or get the new region approved and add it to policies/opa/data/policy_config.json.",
+     "resource": "provider.aws",
+     "severity": "HIGH"
+    }
+   }
+  ]
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "lib.terraform",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.network_ssh",
+  "successes": 0,
+  "failures": [
+   {
+    "msg": "[POL-003] aws_security_group.open_admin: inline ingress rule allows port 22 from 0.0.0.0/0 (protocol tcp, ports 22-22)",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-003",
+     "policy_title": "Block public SSH / remote-admin access",
+     "query": "data.terraform.network_ssh.deny",
+     "remediation": "Restrict the source CIDR to an internal or VPN range (for example the admin subnet), or remove the rule and use AWS Systems Manager Session Manager instead of SSH.",
+     "resource": "aws_security_group.open_admin",
+     "severity": "CRITICAL"
+    }
+   },
+   {
+    "msg": "[POL-003] aws_security_group.open_admin: inline ingress rule allows port 3389 from ::/0 (protocol tcp, ports 3389-3389)",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-003",
+     "policy_title": "Block public SSH / remote-admin access",
+     "query": "data.terraform.network_ssh.deny",
+     "remediation": "Restrict the source CIDR to an internal or VPN range (for example the admin subnet), or remove the rule and use AWS Systems Manager Session Manager instead of SSH.",
+     "resource": "aws_security_group.open_admin",
+     "severity": "CRITICAL"
+    }
+   },
+   {
+    "msg": "[POL-003] aws_security_group_rule.all_traffic: ingress rule allows port 22 from 0.0.0.0/0 (protocol tcp, ports 0-65535)",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-003",
+     "policy_title": "Block public SSH / remote-admin access",
+     "query": "data.terraform.network_ssh.deny",
+     "remediation": "Restrict the source CIDR to an internal or VPN range (for example the admin subnet), or remove the rule and use AWS Systems Manager Session Manager instead of SSH.",
+     "resource": "aws_security_group_rule.all_traffic",
+     "severity": "CRITICAL"
+    }
+   },
+   {
+    "msg": "[POL-003] aws_security_group_rule.all_traffic: ingress rule allows port 3389 from 0.0.0.0/0 (protocol tcp, ports 0-65535)",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-003",
+     "policy_title": "Block public SSH / remote-admin access",
+     "query": "data.terraform.network_ssh.deny",
+     "remediation": "Restrict the source CIDR to an internal or VPN range (for example the admin subnet), or remove the rule and use AWS Systems Manager Session Manager instead of SSH.",
+     "resource": "aws_security_group_rule.all_traffic",
+     "severity": "CRITICAL"
+    }
+   }
+  ]
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.s3_public_access_test",
+  "successes": 0
+ },
+ {
+  "filename": "plan.json",
+  "namespace": "terraform.s3_public_access",
+  "successes": 3,
+  "failures": [
+   {
+    "msg": "[POL-001] aws_s3_bucket.public_assets: S3 bucket 'insecure-public-assets-demo-000000000000' has no aws_s3_bucket_public_access_block, so public ACLs and policies are not blocked",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-001",
+     "policy_title": "Block public S3 access",
+     "query": "data.terraform.s3_public_access.deny",
+     "remediation": "Add aws_s3_bucket_public_access_block with block_public_acls, block_public_policy, ignore_public_acls and restrict_public_buckets set to true; remove public ACLs; scope bucket policy principals to specific accounts, roles or services.",
+     "resource": "aws_s3_bucket.public_assets",
+     "severity": "CRITICAL"
+    }
+   },
+   {
+    "msg": "[POL-001] aws_s3_bucket_acl.public_assets: canned ACL 'public-read' grants access to everyone",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-001",
+     "policy_title": "Block public S3 access",
+     "query": "data.terraform.s3_public_access.deny",
+     "remediation": "Add aws_s3_bucket_public_access_block with block_public_acls, block_public_policy, ignore_public_acls and restrict_public_buckets set to true; remove public ACLs; scope bucket policy principals to specific accounts, roles or services.",
+     "resource": "aws_s3_bucket_acl.public_assets",
+     "severity": "CRITICAL"
+    }
+   },
+   {
+    "msg": "[POL-001] aws_s3_bucket_policy.public_assets: bucket policy statement 'PublicRead' allows Principal \"*\" (anyone on the internet) with no conditions",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-001",
+     "policy_title": "Block public S3 access",
+     "query": "data.terraform.s3_public_access.deny",
+     "remediation": "Add aws_s3_bucket_public_access_block with block_public_acls, block_public_policy, ignore_public_acls and restrict_public_buckets set to true; remove public ACLs; scope bucket policy principals to specific accounts, roles or services.",
+     "resource": "aws_s3_bucket_policy.public_assets",
+     "severity": "CRITICAL"
+    }
+   },
+   {
+    "msg": "[POL-001] aws_s3_bucket_public_access_block.backups: public access block leaves these settings disabled: block_public_acls, block_public_policy, ignore_public_acls, restrict_public_buckets",
+    "metadata": {
+     "enforcement": "block",
+     "policy_id": "POL-001",
+     "policy_title": "Block public S3 access",
+     "query": "data.terraform.s3_public_access.deny",
+     "remediation": "Add aws_s3_bucket_public_access_block with block_public_acls, block_public_policy, ignore_public_acls and restrict_public_buckets set to true; remove public ACLs; scope bucket policy principals to specific accounts, roles or services.",
+     "resource": "aws_s3_bucket_public_access_block.backups",
+     "severity": "CRITICAL"
+    }
+   }
+  ]
+ }
+]
