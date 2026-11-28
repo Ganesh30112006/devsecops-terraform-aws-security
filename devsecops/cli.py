@@ -139,8 +139,17 @@ def cmd_expect_rejected(args) -> int:
         for p in problems:
             print(f"  - {p}")
         return 1
-    print(f"Insecure-fixture regression test passed: gate REJECTED, all {len(expected)} mandatory policies failed, "
-          f"Checkov failed {rep['checkov']['summary']['failed']} checks.")
+    msg = (f"Insecure-fixture regression test passed: gate REJECTED, all {len(expected)} mandatory policies failed, "
+           f"Checkov failed {rep['checkov']['summary']['failed']} checks.")
+    print(msg)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        score = rep.get("score") or {}
+        with open(summary, "a", encoding="utf-8") as fh:
+            fh.write(f"## 🧪 Self-test passed: deliberately insecure stack was REJECTED (as expected)\n\n"
+                     f"`terraform/environments/insecure` is a test fixture that breaks every mandatory rule; "
+                     f"its score of {score.get('value')} ({score.get('grade')}) is the expected result. "
+                     f"{msg}\n\nThe deployable stack's result is in the **Security validation** summary.\n\n")
     return 0
 
 
