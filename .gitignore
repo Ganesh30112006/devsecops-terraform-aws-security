@@ -29,3 +29,6 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+
+# Tools downloaded by run.ps1 / run.sh
+.tools/

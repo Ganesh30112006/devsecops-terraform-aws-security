@@ -86,6 +86,18 @@ The settings are configurable in `policies/opa/data/policy_config.json`. For exa
 
 Checkov adds over 90 built-in checks for this stack: logging, versioning, IMDSv2, flow logs, KMS rotation and more. In the secure stack, every check Checkov does not apply is an inline `#checkov:skip=<ID>:<reason>` comment, so each accepted risk is code-reviewed and shown with its reason in the reports.
 
+## Run it on any laptop (one click)
+
+No AWS account, admin rights or manual tool installs needed. The launcher creates `.venv`, downloads pinned Terraform and Conftest into `.tools/` (SHA-256 verified), runs the offline demo and opens the dashboard at http://localhost:8501.
+
+1. Download the project: **Code → Download ZIP** on GitHub and extract it (or `git clone`).
+2. Run it:
+   - **Windows**: double-click `run.bat`. If Python 3.10+ is missing, it installs it with `winget`.
+   - **Linux / macOS / GitHub Codespaces**: `bash run.sh`
+3. The first run takes about 5 minutes (package downloads). Later runs start in seconds. Press `Ctrl+C` to stop.
+
+Skip the demo and open only the dashboard: `run.bat -SkipDemo` or `bash run.sh --skip-demo`.
+
 ## Quick start (local, no AWS account needed)
 
 Requirements: Python 3.10+, [Terraform](https://developer.hashicorp.com/terraform/install) ≥ 1.6, [Conftest](https://www.conftest.dev/install/). Checkov is installed from `requirements.txt`.
