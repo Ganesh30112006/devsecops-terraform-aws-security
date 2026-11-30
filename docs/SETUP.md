@@ -78,7 +78,17 @@ With this in place, an insecure change cannot be merged, and nothing reaches AWS
 
 ## 6. First deployment
 
-Push to `main` (or re-run the workflow). The pipeline plans against AWS, the gate approves, and the **Deploy to AWS** job waits for approval. Click **Review deployments → Approve**. After the apply, the deployment record and the deployed resources appear in the artifacts and, after `python scripts/fetch_ci_reports.py`, in the dashboard.
+Push to `main`, or run **Actions → DevSecOps Pipeline → Run workflow** with branch `main`. The pipeline plans against AWS, the gate approves, and the **Deploy to AWS** job waits for approval. Click **Review deployments → Approve**. After the apply, the deployment record and the deployed resources appear in the artifacts and, after `python scripts/fetch_ci_reports.py`, in the dashboard.
+
+### Letting a teammate deploy
+
+A collaborator with **Write** access can deploy without any AWS credentials: GitHub Actions gets short-lived credentials through OIDC.
+
+1. **Settings → Collaborators → Add people**, role **Write**.
+2. **Settings → Environments → production → Required reviewers**: add the teammate so they can approve deployments.
+3. The teammate opens **Actions → DevSecOps Pipeline → Run workflow** (branch `main`), waits for the security gate, then clicks **Review deployments → production → Approve and deploy**.
+
+Pull requests and other branches can never deploy, and a plan the gate rejects is never applied.
 
 ## 7. Drift detection
 

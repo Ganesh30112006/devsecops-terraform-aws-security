@@ -1,7 +1,8 @@
 name: DevSecOps Pipeline
 
 # Pull requests: validate + scan only, never deploy.
-# Push to main:  validate + scan; if the security gate APPROVES, the deploy job
+# Push to main, or "Run workflow" on main:
+#                validate + scan; if the security gate APPROVES, the deploy job
 #                waits for a reviewer to approve the protected "production"
 #                environment, then applies exactly the plan that was scanned.
 on:
@@ -259,7 +260,7 @@ jobs:
             }
 
       - name: Record blocked deployment
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.report.outputs.decision == 'REJECTED'
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.report.outputs.decision == 'REJECTED'
         run: |
           python -m devsecops record-deployment --env "$TARGET_ENV" --status BLOCKED \
             --report reports/latest/secure/security_report.json \
@@ -281,14 +282,14 @@ jobs:
       # Signed SLSA provenance: proves the plan file was produced by this
       # workflow run. The deploy job verifies it before applying.
       - name: Attest approved plan provenance
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.report.outputs.decision == 'APPROVED' && steps.mode.outputs.mode == 'aws'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.report.outputs.decision == 'APPROVED' && steps.mode.outputs.mode == 'aws'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: ${{ env.TARGET_DIR }}/tfplan.binary
 
       # Only an approved plan built against real AWS state is kept for deployment.
       - name: Upload approved plan
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.report.outputs.decision == 'APPROVED' && steps.mode.outputs.mode == 'aws'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.report.outputs.decision == 'APPROVED' && steps.mode.outputs.mode == 'aws'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tfplan-${{ github.run_id }}
@@ -300,14 +301,14 @@ jobs:
         run: python -m devsecops gate --report reports/latest/secure/security_report.json
 
   # ---------------------------------------------------------------------------
-  # Deployment: push to main only, gate APPROVED, AWS configured, and a human
+  # Deployment: main only (push or Run workflow), gate APPROVED, AWS configured, and a human
   # approval on the protected "production" environment.
   # ---------------------------------------------------------------------------
   deploy:
     name: Deploy to AWS (requires approval)
     needs: [policy-tests, security-validation]
     if: >-
-      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
       needs.security-validation.outputs.decision == 'APPROVED' &&
       needs.security-validation.outputs.plan_mode == 'aws'
     runs-on: ubuntu-latest
