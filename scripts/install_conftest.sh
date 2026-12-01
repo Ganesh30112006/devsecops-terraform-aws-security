@@ -12,8 +12,20 @@ BASE="https://github.com/open-policy-agent/conftest/releases/download/v${VERSION
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-curl -fsSL -o "$tmp/$FILE" "$BASE/$FILE"
-curl -fsSL -o "$tmp/checksums.txt" "$BASE/checksums.txt"
+# GitHub's release-asset CDN occasionally returns transient non-standard
+# errors (e.g. HTTP 618), so retry any failure. The checksum check below
+# still guards integrity. A plain loop works with any curl version.
+fetch() {  # url outfile
+  local n
+  for n in 1 2 3 4 5; do
+    curl -fsSL --connect-timeout 20 -o "$2" "$1" && return 0
+    echo "Download failed (attempt $n/5): $1" >&2
+    [ "$n" -lt 5 ] && sleep $((n * 3))
+  done
+  return 1
+}
+fetch "$BASE/$FILE" "$tmp/$FILE"
+fetch "$BASE/checksums.txt" "$tmp/checksums.txt"
 (cd "$tmp" && grep " ${FILE}\$" checksums.txt | sha256sum -c -)
 
 mkdir -p "$HOME/.local/bin"
