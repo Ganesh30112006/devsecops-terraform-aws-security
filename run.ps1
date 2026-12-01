@@ -41,10 +41,24 @@ function Find-Python {
     return $null
 }
 
+# Retries transient GitHub CDN errors (e.g. HTTP 618) before giving up.
+function Invoke-Download($uri, $outFile) {
+    for ($n = 1; $n -le 5; $n++) {
+        try {
+            if ($outFile) { Invoke-WebRequest -UseBasicParsing -TimeoutSec 120 -Uri $uri -OutFile $outFile; return }
+            return Invoke-WebRequest -UseBasicParsing -TimeoutSec 120 -Uri $uri
+        } catch {
+            if ($n -eq 5) { throw }
+            Write-Host "    download failed (attempt $n/5), retrying: $uri" -ForegroundColor Yellow
+            Start-Sleep -Seconds ($n * 3)
+        }
+    }
+}
+
 function Get-VerifiedZip($url, $sumsUrl, $fileName, $dest) {
     $zip  = Join-Path $env:TEMP $fileName
-    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zip
-    $sums = (Invoke-WebRequest -UseBasicParsing -Uri $sumsUrl).Content
+    Invoke-Download $url $zip
+    $sums = (Invoke-Download $sumsUrl $null).Content
     if ($sums -is [byte[]]) { $sums = [Text.Encoding]::UTF8.GetString($sums) }
     $line = ($sums -split "`n") | Where-Object { $_ -match ("\s" + [regex]::Escape($fileName) + "\s*$") } | Select-Object -First 1
     if (-not $line) { throw "No checksum listed for $fileName" }
@@ -58,14 +72,14 @@ function Get-VerifiedZip($url, $sumsUrl, $fileName, $dest) {
 
 # ---------------------------------------------------------------- Python
 Write-Step 'Checking Python 3.10+'
-$py = Find-Python
-if (-not $py) {
+$py = @(Find-Python)   # @() keeps a one-item result as an array (PowerShell unrolls it on return)
+if (-not $py[0]) {
     if (Get-Command winget -ErrorAction SilentlyContinue) {
         Write-Host '    Python not found. Installing Python 3.12 with winget (current user only)...'
         winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements
-        $py = Find-Python
+        $py = @(Find-Python)
     }
-    if (-not $py) {
+    if (-not $py[0]) {
         Write-Host '    Python 3.10+ is required. Install it from https://www.python.org/downloads/' -ForegroundColor Red
         Write-Host '    (tick "Add python.exe to PATH"), then run this script again.' -ForegroundColor Red
         exit 1

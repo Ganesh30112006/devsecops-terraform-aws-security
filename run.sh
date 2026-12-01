@@ -14,10 +14,20 @@ cd "$ROOT"
 
 step() { printf '\n==> %s\n' "$1"; }
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | awk '{print $1}'; }
+fetch() {  # url outfile -- retries transient GitHub CDN errors (e.g. HTTP 618)
+  local n
+  for n in 1 2 3 4 5; do
+    curl -fsSL --connect-timeout 20 -o "$2" "$1" && return 0
+    echo "    download failed (attempt $n/5), retrying: $1" >&2
+    [ "$n" -lt 5 ] && sleep $((n * 3))
+  done
+  echo "Could not download $1" >&2; exit 1
+}
 fetch_verified() {  # url sums_url file
   local tmp; tmp="$(mktemp -d)"
-  curl -fsSL -o "$tmp/$3" "$1"
-  local expected; expected="$(curl -fsSL "$2" | grep " $3\$" | awk '{print $1}')"
+  fetch "$1" "$tmp/$3"
+  fetch "$2" "$tmp/sums.txt"
+  local expected; expected="$(grep " $3\$" "$tmp/sums.txt" | awk '{print $1}')"
   [ -n "$expected" ] && [ "$expected" = "$(sha256 "$tmp/$3")" ] || { echo "Checksum mismatch for $3"; exit 1; }
   echo "    $3 downloaded, SHA-256 verified"
   DL="$tmp/$3"
